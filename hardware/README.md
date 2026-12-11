@@ -29,7 +29,7 @@ What the firmware runs on today: an ESP32-C3-DevKit-RUST-1, whose ICM-42670-P IM
 | Signal | GPIO | Notes |
 |---|---|---|
 | LED data, 5 × 5 NeoPixel grid | 1 | RMT channel 0 |
-| Button to GND | 3 | see the usage table in the top README |
+| Button to GND | 3 | see [`firmware/tools/DESIGN_NOTES.md`](../firmware/tools/DESIGN_NOTES.md) |
 | ICS-43434 BCLK / WS / DOUT | 4 / 5 / 6 | L/R pin to GND: left slot |
 | I²C SDA / SCL (onboard) | 10 / 8 | IMU |
 | Onboard WS2812 / red LED | 2 / 7 | status LEDs, RMT channel 1 |

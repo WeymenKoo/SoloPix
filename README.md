@@ -1,95 +1,70 @@
 # SoloPix
 
-**A wristband that listens to live music through its own microphone, finds the beat and lights up on it.**
-No app, no venue equipment, no setup. Open hardware, built around an ESP32-C3.
+**A wristband that listens to music through its own microphone and lights up on the beat.**
+Open hardware, built around an ESP32-C3. This repository is where it is being developed, in the open.
 
-Hardware designed by **Weymen Koo**.
+Designed by **Weymen Koo**.
 
+<!-- Product renders go here when they are ready. -->
 <p align="center">
-  <img src="hardware/RevA/Images/render_RevA_top.png" alt="SoloPix RevA, top: 16 LEDs" width="45%">
-  <img src="hardware/RevA/Images/render_RevA_bottom.png" alt="SoloPix RevA, bottom: ESP32-C3, microphone, charger, USB-C" width="45%">
+  <img src="hardware/RevA/Images/render_RevA_top.png" alt="SoloPix RevA board, top: 16 LEDs" width="45%">
+  <img src="hardware/RevA/Images/render_RevA_iso.png" alt="SoloPix RevA board, angled view" width="45%">
 </p>
-<p align="center"><img src="hardware/RevA/Images/render_RevA_iso.png" alt="SoloPix RevA, angled view" width="70%"></p>
+<p align="center"><em>KiCad renders of the RevA board.</em></p>
 
-| | SoloPix RevA |
+## Status
+
+| Step | State |
 |---|---|
-| Size | 35 × 44 mm, 4 layers |
+| Breadboard prototype (ESP32-C3 dev kit, same microphone, 5 × 5 LED grid) | Working: the firmware was developed on it |
+| RevA board design | Done: schematic, layout and design-rule checks pass |
+| RevA boards | Not ordered yet |
+| Board bring-up and testing | Next |
+| Firmware on RevA | After bring-up |
+| Case | Concept stage, test prints next |
+
+Nothing on this page has been measured on a RevA board yet. Numbers below are design values.
+
+## What it is meant to do
+
+- Hear music through a microphone on the board, with no app, no phone and no venue equipment.
+- Follow the beat, not just the loudness, and keep the beat through a quiet verse.
+- Stay calm when there is nothing to react to.
+- Offer three looks, chosen with a button: **Ripple** follows the music, **Orb** is a softer glow that swells on the beat,
+  and **Penlight** is one steady colour that breathes with the beat.
+- Never flash the whole band more than three times a second. This limit is in the firmware.
+
+## Software simulation
+
+<p align="center"><img src="docs/sim/sim_looks.gif" alt="Software simulation of the three looks on the RevA LED layout" width="100%"></p>
+
+**This is a software simulation, not a recording.** The firmware's own code (beat detection, light show and safety
+limits) is run on a computer. It hears a synthesized 128 BPM track through a simulated microphone, and the output is
+drawn at the 16 real LED positions of RevA. Real LEDs, the case and a real room will look different. How it was made:
+[`firmware/tools/sim/page_demo`](firmware/tools/sim/page_demo).
+
+## Hardware: RevA
+
+| | RevA (design) |
+|---|---|
+| Size | 35 × 44 mm board, 4 layers |
 | Light | 16 addressable RGB LEDs: a ring of 12 and 4 in the centre |
 | Hearing | one I²S MEMS microphone |
-| Brain | ESP32-C3 (Wi-Fi and Bluetooth LE on board, unused so far) |
-| Power | 500 mAh LiPo cell, charged over USB-C |
+| Brain | ESP32-C3 module (Wi-Fi and Bluetooth LE on board, not used yet) |
+| Power | single-cell LiPo, charged over USB-C, with a fuse, a cell thermistor and reverse-polarity protection |
 | Controls | two buttons: PWR and MODE |
 
-> **Status.** The RevA board is designed and passes its design-rule checks, but has not been built yet.
-> The firmware runs on a breadboard prototype today and has not been ported to RevA.
-
-## The prototype
-
-<p align="center"><img src="docs/photos/breadboard_0645.jpg" alt="Breadboard prototype: ESP32-C3 dev kit, I²S microphone, 5 × 5 LED grid, one button" width="60%"></p>
-
-An ESP32-C3 dev kit, the same microphone as the board, a 5 × 5 LED grid and one button. Everything the firmware does was
-developed and measured on this.
-
-<p align="center"><img src="docs/gallery/img/06_demo.gif" alt="Simulated preview on the RevA LED layout" width="45%"></p>
-<p align="center"><em>A preview, not a recording: the beat detection run in simulation on a synthesized house track, lit onto a render at the real LED positions.</em></p>
-
-## Using it
-
-Put it on, switch it on, and stand near music. It picks up the beat within a few seconds.
-
-| Action | Wristband (PWR + MODE) | Breadboard (one button) |
-|---|---|---|
-| Next look: ripple → orb → penlight | MODE short press | short press |
-| Next penlight colour (8 colours + white) | MODE double-click or long press | double-click |
-| Brightness 3 % → 8 % → 20 % | PWR short press | long press, 0.6 to 2 s |
-| Switch off | PWR hold 1.5 s | hold 2 s |
-| Switch on | press PWR | press ~0.3 s, or shake it |
-
-- It remembers the look, brightness and colour when switched off.
-- It switches itself off after 15 minutes in a quiet room.
-- Low battery: it drops to the lowest brightness and shows one red pixel. When the cell is empty it switches off until charged.
-- Charge it through the USB-C port.
-- There is no strobe: nothing flashes faster than the beat itself.
-
-### The three looks
-
-| Ripple: the music look | Orb | Penlight: one colour you pick |
-|---|---|---|
-| ![ripple](docs/guide/look_ripple.gif) | ![orb](docs/guide/look_orb.gif) | ![penlight](docs/guide/look_penlight.gif) |
-| Pulses on every beat, lights up fully on every kick, and changes pattern and colour every phrase | A glowing ball that swells on the beat and blooms on kicks. Uses the least battery | A steady concert-penlight colour that breathes with the beat. Works with no music at all |
-
-### What you will see in the ripple look
-
-| Effect | Looks like (simulated) | When |
-|---|---|---|
-| **Idle glow** | ![idle](docs/guide/idle.gif) | Nothing to react to (a quiet room, a fan, chatter between songs): a slow breathing glow instead of flicker |
-| **Variety** | ![variety](docs/guide/variety.gif) | Every 8 or 16 beats a new pattern and palette |
-| **Hush and drop** | ![drop](docs/guide/drop.gif) | The DJ pulls the music down: the band calms and waits. When the music comes back: a white flash and a half-beat colour scramble |
-| **No kick** | ![kickless](docs/guide/kickless.gif) | A vocal verse or a build-up with no thump: the band keeps pulsing on the beat you still feel |
-
-These animations come from the firmware's own show code fed with synthetic audio, drawn on an 8 × 8 test matrix.
-On the breadboard the motion sensor adds a few extras (tilt shifts the colour, a deliberate shake gives one white blink);
-the RevA board has no motion sensor.
-
-## What makes it different
-
-- It tracks the **beat**, not the volume. It predicts the next beat and fires slightly early, so the light lands on the beat.
-- Its settings were tuned on 1,700 real music clips run through a simulation of this microphone in a room.
-- It keeps the beat when the kick goes away, the way a dancer keeps it in their head.
-- It knows when there is nothing to react to, and idles instead of flickering.
+Battery life, brightness and temperature will be measured at bring-up and added here.
 
 ## Repository
 
 | Folder | What you'll find |
 |---|---|
-| [`hardware/`](hardware) | The RevA board: KiCad 10 project, library, simulations, manufacturing scripts |
-| [`firmware/`](firmware) | The ESP32-C3 firmware, the beat detector, and the tests and tuning tools that run without hardware |
-| [`docs/`](docs) | The design art book, usage animations, prototype photos, roadmap |
-
-Each folder has its own README with the technical detail.
+| [`hardware/`](hardware) | The RevA board: KiCad 10 project, schematic PDF, library, calculations, manufacturing scripts |
+| [`firmware/`](firmware) | The ESP32-C3 firmware and the tests that run without hardware |
+| [`mechanical/`](mechanical) | Case concept work |
+| [`docs/`](docs) | Design notes in pictures, prototype photos, the simulation |
 
 ## Licence
 
 Hardware: [CERN-OHL-S-2.0](hardware/LICENSE). Firmware: [GPL-3.0](firmware/LICENSE).
-
-SoloPix is designed by Weymen Koo.
