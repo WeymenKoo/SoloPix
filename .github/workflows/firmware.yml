@@ -1,0 +1,66 @@
+# Firmware CI: on every push and pull request that touches firmware/.
+#   host-tests   the simulator gates (firmware/tools/sim: make check). A failed gate fails the run.
+#   build        both firmware targets with PlatformIO, RAM / flash use in the job summary.
+# Nothing here flashes a board: flashing stays a manual step at the bench.
+name: firmware
+
+on:
+  push:
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+  pull_request:
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: firmware/tools/sim/requirements.txt
+      - run: pip install -r firmware/tools/sim/requirements.txt
+      - name: Simulator gates and sanitizer torture test
+        run: make -C firmware/tools/sim check 2>&1 | tee gates.txt
+        shell: bash
+      - name: Gate table in the job summary
+        if: always()
+        run: |
+          echo '### Simulator gates' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -E '^(ok|XX|xf|XP|  ) |checks in|ALL PASSED|FAILED' gates.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [breadboard, pcb_v4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install platformio
+      - name: Build ${{ matrix.env }}
+        run: pio run -d firmware -e ${{ matrix.env }} 2>&1 | tee build.txt
+        shell: bash
+      - name: RAM and flash use in the job summary
+        if: always()
+        run: |
+          echo "### ${{ matrix.env }}" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -E '^(RAM|Flash):' build.txt >> "$GITHUB_STEP_SUMMARY" || echo "build failed: see the log" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

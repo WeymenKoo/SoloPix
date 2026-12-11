@@ -1,0 +1,4 @@
+# Python packages for the simulator (firmware/tools/sim). The tuning scripts need more: tools/tuning.
+numpy>=1.26
+scipy>=1.11
+pillow>=10

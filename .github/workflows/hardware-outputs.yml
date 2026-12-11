@@ -1,0 +1,61 @@
+# Builds every generated output of the SoloPix board with KiCad 10 (schematic PDF, ERC/DRC reports, BOM, CPL,
+# Gerbers, drill, STEP, renders) and attaches them to the run as a downloadable artifact.
+# Same script as a local run: hardware/RevA/Scripts/export_outputs.sh
+name: hardware-outputs
+on:
+  push:
+    paths: ["hardware/RevA/**", ".github/workflows/hardware-outputs.yml"]
+  pull_request:
+    paths: ["hardware/RevA/**", ".github/workflows/hardware-outputs.yml"]
+  workflow_dispatch:
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:10.0
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: apt-get update -qq && apt-get install -y -qq zip unzip curl fontconfig python3 > /dev/null
+      - name: Silkscreen font
+        # The silkscreen labels are JetBrains Mono ExtraBold (SIL Open Font License), which the KiCad image lacks.
+        # Without it KiCad substitutes a font and the CI Gerbers would not match a local export.
+        run: |
+          curl -sSL -o /tmp/jbm.zip https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip
+          mkdir -p /usr/local/share/fonts/jetbrains && unzip -q -j /tmp/jbm.zip 'fonts/ttf/*.ttf' -d /usr/local/share/fonts/jetbrains
+          fc-cache -f > /dev/null && fc-list | grep -q 'JetBrains Mono.*ExtraBold'
+      - name: Export
+        run: bash hardware/RevA/Scripts/export_outputs.sh
+      - name: Missing 3D models
+        run: |
+          cd hardware/RevA
+          missing=0
+          for p in $(grep -ho '\${KIPRJMOD}/[^"]*' SoloPix_RevA.kicad_pcb lib/lib_fp/SoloPix.pretty/*.kicad_mod | sort -u); do
+            f=${p#\$\{KIPRJMOD\}/}
+            [ -e "$f" ] && continue
+            case "$f" in
+              # Vendor models may not be redistributed, so they are git-ignored on purpose
+              # (lib/3d_models/README.md). Skip quietly: that part has no 3D body in this run's STEP and renders.
+              lib/3d_models/vendor/*) echo "skipped (git-ignored vendor model): $f" ;;
+              *) echo "missing: $f"; missing=1 ;;
+            esac
+          done
+          if grep -qE '/Users/|C:\\|KICAD[0-9]*_3DMODEL_DIR|KICAD[0-9]*_FOOTPRINT_DIR' SoloPix_RevA.kicad_pcb lib/lib_fp/SoloPix.pretty/*.kicad_mod; then
+            echo "absolute or system-library path found"; missing=1; fi
+          exit $missing
+      - name: ERC and DRC summary
+        if: always()
+        run: |
+          cd hardware/RevA/Manufacturing/Reports
+          for r in *.rpt; do
+            { echo "### $r"; echo '```'; grep -E '^\[|^\s*; |^\s*@|Found|\*\* ' "$r" | head -400; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoloPix_RevA-outputs
+          path: |
+            hardware/RevA/Schematic/
+            hardware/RevA/Manufacturing/
+            hardware/RevA/STEP/
+            hardware/RevA/Images/render_*.png

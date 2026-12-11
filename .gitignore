@@ -1,0 +1,41 @@
+# Third-party datasheets: links are in README.md (section "Datasheets")
+/datasheets/
+hardware/RevA/datasheets/*.pdf
+
+# Original phone photos carry GPS metadata; stripped copies are in docs/photos/
+/photos/
+
+# Old board revisions (v1-v3): kept on the owner's machine only, not in the repo
+hardware/v1*/
+hardware/v2*/
+hardware/v3*/
+
+# Old local snapshots and scratch
+/firmware.zip
+**/.history/
+firmware/archive/
+hardware/RevA/_to_delete/
+hardware/*.zip
+**/.git/
+**/*-backups/
+**/History/
+**/__Previews/
+**/Project Logs for */
+*.kicad_prl
+fp-info-cache
+*.lck
+~$*
+*.bak
+
+# Build / tool output
+.pio/
+__pycache__/
+*.pyc
+*.so
+*.dll
+*.exe
+*.o
+.DS_Store
+desktop.ini
+*.tmp
+firmware/tools/sim/build/

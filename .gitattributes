@@ -1,0 +1,8 @@
+# Firmware text files are stored with LF line endings, whatever the editor uses.
+# (Some files had CRLF, so an edit on another computer showed every line as changed.)
+# Scoped to firmware/ so KiCad and hardware exports are left exactly as their tools write them.
+firmware/** text=auto eol=lf
+firmware/**/*.wav binary
+firmware/**/*.gif binary
+firmware/**/*.png binary
+firmware/**/*.zip binary
