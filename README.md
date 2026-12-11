@@ -90,6 +90,6 @@ Each folder has its own README with the technical detail.
 
 ## Licence
 
-Hardware: [CERN-OHL-S-2.0](hardware/LICENSE). The firmware has no licence file yet.
+Hardware: [CERN-OHL-S-2.0](hardware/LICENSE). Firmware: [GPL-3.0](firmware/LICENSE).
 
 SoloPix is designed by Weymen Koo.
