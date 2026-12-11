@@ -19,7 +19,7 @@ instead (3V3, GND, VBAT, VLED, EN; the UART group 3V3/GND/IO9/RX/TX with every l
 are in the assembly drawing;
 every designator is in the assembly drawing (`Docs/Assembly/`).
 Also on the bottom: "REV A" and "DEC 2026" (1.0 mm text) and a QR code (version 3-M, 29 x 0.25 mm
-modules, mirrored so it reads from the bottom) for https://github.com/WeymenKoo/Glow_Stick, tagged GITHUB,
+modules, mirrored so it reads from the bottom) for https://github.com/WeymenKoo/SoloPix, tagged GITHUB,
 between PWR and MODE. It was checked by decoding the render. All bottom text reads with the board held USB-C
 on the left and the ESP32 on the right.
 Top: designators hidden; a box marks LED 1 (D3, first in the chain); a loose wire line, with one tangle between D5 and D9 and an unplugged plug on a tail after D18, traces the
