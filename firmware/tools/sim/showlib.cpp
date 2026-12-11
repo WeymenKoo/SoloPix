@@ -40,6 +40,7 @@ int run_show(const int32_t *x, int n, int W, int H, int mode, float bright, floa
   beat::Frame f;
   static RGB16 px[144];
   static RGB8 out[144];
+  power::FlashLimiter flashLimit;
   int fr = 0;
   float nextFlick = flickEvery;
   for (int i = 0; i + beat::kHop <= n; i += beat::kHop, fr++) {
@@ -59,8 +60,25 @@ int run_show(const int32_t *x, int n, int W, int H, int mode, float bright, floa
     float ma = power::limit(px, N, budgetMa, maPerCh, idleMa);
     if (maOut) maOut[fr] = ma;
     power::dither(px, out, N, (uint32_t)fr, ditherBits);
+    flashLimit.apply(out, N, bright, (uint32_t)(fr * 1000.0f / beat::kFps));
     if (frames) memcpy(frames + (size_t)fr * N * 3, out, N * 3);
   }
   return fr;
+}
+
+// Pushes raw 16-bit frames (nFrames x N x 3) through dither and the flash limiter, the way
+// main.cpp sends them, for the strobe and random-light checks in safety_report.py.
+int flash_limit_run(const uint16_t *in, int nFrames, int N, float bright, uint8_t *out) {
+  power::FlashLimiter fl;
+  static RGB16 px[144];
+  static RGB8 o[144];
+  if (N > 144) return 0;
+  for (int fr = 0; fr < nFrames; fr++) {
+    memcpy(px, in + (size_t)fr * N * 3, N * sizeof(RGB16));
+    power::dither(px, o, N, (uint32_t)fr, 2);
+    fl.apply(o, N, bright, (uint32_t)(fr * 1000.0f / beat::kFps));
+    memcpy(out + (size_t)fr * N * 3, o, N * 3);
+  }
+  return nFrames;
 }
 }

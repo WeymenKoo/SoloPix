@@ -211,13 +211,16 @@ static void nextStatusMode() {
 }
 
 // px is the show's 16-bit frame; logical pixel i is row-major (x = i % W, y = i / W).
-// Applies the current limit, dithers down to 8 bits, applies the matrix wiring order, sends.
-static void pushFrame(RGB16 *px) {
+// Applies the current limit, dithers down to 8 bits, caps the flash rate (3 per second),
+// applies the matrix wiring order, sends. bright: the brightness step the frame was drawn at.
+static void pushFrame(RGB16 *px, float bright) {
   static uint32_t frame = 0;
   static RGB8 out[kNumLeds];
+  static power::FlashLimiter flashLimit;
   lastLedMa = power::limit(px, kNumLeds, board::kLedBudgetMa, board::kLedMaPerChannel, board::kLedIdleMa);
   if (statusMode == kStatusSync) statusSync(px);
   power::dither(px, out, kNumLeds, frame++, board::kDitherBits);
+  flashLimit.apply(out, kNumLeds, bright, millis());
   for (int i = 0; i < kNumLeds; i++) {
     int x = i % board::kLedW, y = i / board::kLedW;
     int phys = (board::kLedSerpentine && (y & 1)) ? y * board::kLedW + (board::kLedW - 1 - x) : i;
@@ -231,7 +234,7 @@ static void showDot(int index, uint8_t r, uint8_t g, uint8_t b) {
   static RGB16 px[kNumLeds];
   for (int i = 0; i < kNumLeds; i++) px[i] = {0, 0, 0};
   if (index >= 0 && index < kNumLeds) px[index] = {(uint16_t)(r << 8), (uint16_t)(g << 8), (uint16_t)(b << 8)};
-  pushFrame(px);
+  pushFrame(px, 1.0f);  // a single dim dot is never a whole-band flash
 }
 
 // ---------------------------------------------------------------- battery
@@ -635,7 +638,7 @@ void loop() {
     if (debugView) show.renderDebug(px, f, bright);
     else show.render(px, bright);
     if (battLow && (millis() >> 8) % 8 == 0) px[0] = {12 << 8, 0, 0};  // red corner blink: charge me
-    pushFrame(px);
+    pushFrame(px, bright);
   }
   uint32_t tTotal = micros() - t0;
   if (statusMode == kStatusDebug) statusDebug(f, micFault, tTotal > 8000);

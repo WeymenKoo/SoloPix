@@ -10,7 +10,8 @@ on the 5x5 breadboard and the 8x8 V4 matrix, through the firmware's own limiter 
   pixel     no colour channel goes above its brightness step's ceiling (+1 for dither)
   flashes   the most whole-matrix flashes in any 1 s window, WCAG 2.3.1 style: a flash is a rise
             and a fall in average luminance of at least 10 % of that brightness step's full white.
-            Reported, not a hard limit yet (see gates.py)
+            Hard limit 3 per second, every look, every product brightness step, both layouts.
+  strobe    a 10 Hz full-white square wave and 200 runs of random light pushed into the flash limiter
 
     python3 safety_report.py showlib.so
 """
@@ -55,6 +56,43 @@ def max_flashes_per_s(Y):
     return float((j - np.arange(len(tr))).max()) / 2.0
 
 
+def strobe_flashes(lib, W=4, H=4):
+    """Worst-case input: whole frame alternating full white / black at 10 Hz for 10 s, every product step."""
+    lib.flash_limit_run.restype = ctypes.c_int
+    worst = 0.0
+    for b in sr.BRIGHT:
+        N, nf = W * H, FPS * 10
+        full = int(b * 65535)
+        on = ((np.arange(nf) // 6) % 2 == 0)          # 6 frames on, 6 off = 10.4 Hz
+        src = np.zeros((nf, N, 3), np.uint16)
+        src[on] = full
+        out = np.zeros((nf, N, 3), np.uint8)
+        lib.flash_limit_run(src.ctypes.data_as(ctypes.c_void_p), nf, N, ctypes.c_float(b), out.ctypes.data_as(ctypes.c_void_p))
+        Y = (out.astype(float) * [0.2126, 0.7152, 0.0722]).sum(2).mean(1) / (b * 255)
+        worst = max(worst, max_flashes_per_s(Y))
+    return worst
+
+
+def random_flashes(lib, seeds=200, W=4, H=4):
+    """Random light into the limiter: per seed a random mix of flicker rates, depths and colours, 4 s each."""
+    lib.flash_limit_run.restype = ctypes.c_int
+    worst = 0.0
+    nf, N = FPS * 4, W * H
+    for seed in range(seeds):
+        rng = np.random.default_rng(seed)
+        b = sr.BRIGHT[seed % len(sr.BRIGHT)]
+        hold = rng.integers(1, 30, nf // 2 + 1).repeat(2)[:nf]          # random segment lengths
+        level = rng.random(len(hold))
+        lv = np.repeat(level, hold)[:nf]
+        lv = np.pad(lv, (0, max(0, nf - len(lv))), mode="edge")
+        src = (lv[:, None, None] * rng.random((1, N, 3)) * b * 65535).astype(np.uint16)
+        out = np.zeros((nf, N, 3), np.uint8)
+        lib.flash_limit_run(src.ctypes.data_as(ctypes.c_void_p), nf, N, ctypes.c_float(b), out.ctypes.data_as(ctypes.c_void_p))
+        Y = (out.astype(float) * [0.2126, 0.7152, 0.0722]).sum(2).mean(1) / (b * 255)
+        worst = max(worst, max_flashes_per_s(Y))
+    return worst
+
+
 def report(lib, quiet=False):
     """Returns {'current_over': worst ratio of current to budget, 'pixel_over': worst PWM above the ceiling,
     'flashes': {look: max flashes in 1 s}, 'cases': n}."""
@@ -74,17 +112,19 @@ def report(lib, quiet=False):
                     worst_i = max(worst_i, ma.max() / budget)
                     ceiling = int(np.ceil(b * 255)) + 1
                     worst_px = max(worst_px, int(fr.max()) - ceiling)
-                    if W * H == 64 and b == sr.BRIGHT[1]:
+                    if b in sr.BRIGHT:
                         Y = (f * [0.2126, 0.7152, 0.0722]).sum(2).mean(1) / (b * 255)
-                        flashes[look] = max(flashes.get(look, 0.0), max_flashes_per_s(Y[FPS * 3:]))
+                        flashes[look] = max(flashes.get(look, 0.0), max_flashes_per_s(Y))
                     n += 1
-    out = dict(current_over=worst_i, pixel_over=worst_px, flashes=flashes, cases=n)
+    strobe = max(strobe_flashes(lib), random_flashes(lib))
+    out = dict(current_over=worst_i, pixel_over=worst_px, flashes=flashes, strobe=strobe, cases=n)
     if not quiet:
         print(f"{n} runs (2 layouts x {len(sr.MODES)} looks x {len(sr.BRIGHT) + 1} brightness x {len(audio)} clips)")
         print(f"LED current, worst frame: {100 * worst_i:.1f} % of budget (limit 101 %)")
         print(f"pixel ceiling, worst frame: {worst_px:+d} PWM over its brightness step (limit +0)")
         for look, v in flashes.items():
-            print(f"flashes, 8x8 at 8 %, {look:9s}: up to {v:.1f} per second (WCAG 2.3.1 general limit: 3)")
+            print(f"flashes, any layout and step, {look:9s}: up to {v:.1f} per second (limit 3)")
+        print(f"flashes, 10 Hz strobe and 200 random-light runs into the limiter: up to {strobe:.1f} per second (limit 3)")
     return out
 
 
