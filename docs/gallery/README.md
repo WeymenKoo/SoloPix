@@ -165,13 +165,13 @@ saved step: parts moved, text turned, art added.
 <p align="center"><img src="img/05_iso_cell_alt.png" alt="Cell, alternative" width="560"></p>
 *The same check with a different cell model.*
 
+<!-- RENDER: final product renders (board, and case marked "concept render") go here -->
+
 ## 6. It lights up
 
-<p align="center"><img src="img/06_demo_poster.png" alt="Demo poster" width="420"></p>
-
-<p align="center"><img src="img/06_demo.gif" alt="Demo" width="420"></p>
-*A preview, not a recording: the beat detection run in simulation on a synthesized house track,
-lit onto a KiCad render at the real LED positions.*
+<p align="center"><img src="../sim/sim_looks.gif" alt="Software simulation of the three looks" width="760"></p>
+*Software simulation, not a recording: the firmware's own code, with its safety limits, hearing a synthesized
+track through a simulated microphone, drawn at the RevA LED positions.*
 
 ## 7. Plates: the current board
 

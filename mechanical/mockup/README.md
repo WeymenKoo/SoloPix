@@ -4,9 +4,9 @@
 no snap bead geometry and no slicer test yet. The scripts that made it live outside the repo (project files,
 `enclosure/src/`).
 
-![Preview: off, USB-C end, USB-C end with ribbon, back, button side, lit (illustration)](preview.png)
+![Concept render: off, USB-C end, USB-C end with ribbon, back, button side, lit (illustration)](preview.png)
 
-The lit view is an illustration of where the 16 LEDs sit, not an optical simulation.
+*Concept render, not a printed part.* The lit view is an illustration of where the 16 LEDs sit, not an optical simulation.
 
 `model/`: `top.stl`, `bottom.stl`, each in print orientation.
 

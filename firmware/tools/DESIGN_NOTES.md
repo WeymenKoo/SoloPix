@@ -95,6 +95,20 @@ in `src/Board.h`, one block per board, chosen by the PlatformIO environment.
 | `v` | Variety on/off for the ripple look |
 | `m` `b` `c` `z` `i` `?` | Next look, brightness, penlight colour, off/on, board info, help |
 
+### 2.1 The breadboard rig
+
+What the firmware runs on today: an ESP32-C3-DevKit-RUST-1, whose ICM-42670-P IMU sits on the board's own I²C bus.
+
+![Breadboard prototype](../../docs/photos/breadboard_0645.jpg)
+
+| Signal | GPIO | Notes |
+|---|---|---|
+| LED data, 5 × 5 NeoPixel grid | 1 | RMT channel 0 |
+| Button to GND | 3 | the only button on the rig |
+| ICS-43434 BCLK / WS / DOUT | 4 / 5 / 6 | L/R pin to GND: left slot |
+| I²C SDA / SCL (onboard) | 10 / 8 | IMU |
+| Onboard WS2812 / red LED | 2 / 7 | status LEDs, RMT channel 1 |
+
 ## 3. Beat detection
 
 Frame = 128 samples at 16 kHz → **125 frames/s, 8 ms**. All per-frame maths is integer or
