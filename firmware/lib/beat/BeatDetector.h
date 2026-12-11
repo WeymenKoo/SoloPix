@@ -1,4 +1,4 @@
-// Real-time onset + beat detector for the glowstick.
+// Real-time onset + beat detector for SoloPix.
 //
 // Portable C++ (no Arduino deps) so the same code runs on the ESP32-C3 and on a PC
 // test harness fed with recorded audio.

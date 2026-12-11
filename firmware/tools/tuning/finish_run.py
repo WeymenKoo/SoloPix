@@ -24,11 +24,11 @@ FW = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SIM = os.path.join(FW, 'tools', 'sim')
 HOME = os.path.expanduser('~')
 # Machine-specific paths: the defaults are the Windows laptop this was written on; override with
-# GLOWSTICK_LLVM_BIN, GLOWSTICK_PYTHON and GLOWSTICK_BUILD on any other computer.
-LLVM = os.environ.get('GLOWSTICK_LLVM_BIN', os.path.join(HOME, r'AppData\Local\Microsoft\WinGet\Packages\MartinStorsjo.LLVM-MinGW.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\llvm-mingw-20261117-ucrt-x86_64\bin'))
+# SOLOPIX_LLVM_BIN, SOLOPIX_PYTHON and SOLOPIX_BUILD on any other computer.
+LLVM = os.environ.get('SOLOPIX_LLVM_BIN', os.path.join(HOME, r'AppData\Local\Microsoft\WinGet\Packages\MartinStorsjo.LLVM-MinGW.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\llvm-mingw-20261117-ucrt-x86_64\bin'))
 ENV = dict(os.environ, HOME=HOME, PATH=os.pathsep.join([LLVM, os.path.join(HOME, '.local', 'bin'), os.environ.get('PATH', '')]))
-TESTPY = os.environ.get('GLOWSTICK_PYTHON', os.path.join(HOME, 'glowstick-venv', 'Scripts', 'python.exe'))
-BUILD = os.environ.get('GLOWSTICK_BUILD', os.path.join(HOME, 'glowstick-build')); os.makedirs(BUILD, exist_ok=True)
+TESTPY = os.environ.get('SOLOPIX_PYTHON', os.path.join(HOME, 'solopix-venv', 'Scripts', 'python.exe'))
+BUILD = os.environ.get('SOLOPIX_BUILD', os.path.join(HOME, 'solopix-build')); os.makedirs(BUILD, exist_ok=True)
 OUT = open(os.path.join(W, 'overnight_results.txt'), 'a', encoding='utf-8')
 NAMES = ['alpha', 'eta', 'tempoCenter', 'tempoWidth', 'tempoDrift', 'wLow', 'wMid', 'wHigh', 'gateDb', 'pickK', 'leadFrames', 'confTau', 'confScale']
 

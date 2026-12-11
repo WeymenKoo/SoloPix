@@ -67,7 +67,7 @@ pio run -e breadboard -t upload && pio device monitor   # dev-kit rig
 pio run -e pcb_v4                                        # earlier wristband design (compiles and links; no RevA target yet)
 ```
 
-`platformio.ini` puts the build directory in `~/.platformio/workspaces/glowstick` (outside any
+`platformio.ini` puts the build directory in `~/.platformio/workspaces/solopix` (outside any
 synced folder). Platform `espressif32 @ ^6.9.0`, Arduino-ESP32 2.0.17, no external libraries.
 The image is about 345 KB.
 
@@ -458,7 +458,7 @@ recordings, but not the full-range synthetic and dataset music. The current para
 Use a work directory outside any synced folder (the datasets are ~2.5 GB).
 
 ```sh
-W=~/glowstick-tuning; mkdir -p $W/data
+W=~/solopix-tuning; mkdir -p $W/data
 uv venv $W/venv
 uv pip install --python $W/venv/bin/python numpy scipy soundfile mir_eval cma pandas remotezip beat-this
 c++ -O2 -std=c++17 -shared -fPIC -Ifirmware/lib/beat firmware/tools/beatlib.cpp firmware/lib/beat/BeatDetector.cpp -o $W/beatlib.so
@@ -638,7 +638,7 @@ until it shuts itself off → known track with `d`: top row flashes on the beat.
 | PlatformIO Core 6.x | build and flash | `pip install platformio`, `brew install platformio`, or `uv tool install platformio` |
 | ESP32 platform | same | downloaded by the first `pio run` (~1 GB) |
 | C++17 compiler | host tests | macOS: Xcode CLT. Windows: `winget install MartinStorsjo.LLVM-MinGW.UCRT` (clang with ASan/UBSan) |
-| Python 3.9+ with `numpy scipy pillow pyserial` | reports and bench scripts | `python3 -m venv ~/glowstick-venv && ~/glowstick-venv/bin/pip install numpy scipy pillow pyserial` |
+| Python 3.9+ with `numpy scipy pillow pyserial` | reports and bench scripts | `python3 -m venv ~/solopix-venv && ~/solopix-venv/bin/pip install numpy scipy pillow pyserial` |
 | Tuning extras | section 8 | `soundfile mir_eval cma pandas remotezip beat-this`, PyTorch (CUDA build if you have an NVIDIA GPU) |
 
 Notes:
