@@ -1,6 +1,6 @@
 # Firmware tools
 
-Everything here runs on a laptop. Details and results: [`firmware/README.md`](../README.md), sections 8 and 9.
+Everything here runs on a laptop. Details and results: [`DESIGN_NOTES.md`](DESIGN_NOTES.md), sections 8 and 9.
 
 | Path | What |
 |---|---|
