@@ -48,4 +48,61 @@ inline void dither(const RGB16 *in, RGB8 *out, int n, uint32_t frame, int bits) 
   }
 }
 
+// Flash-rate limiter: product safety line, at most 3 whole-band flashes in any 1 s window.
+// Counted the way WCAG 2.3.1 counts general flashes: a flash is a rise and a fall in the frame's
+// average luminance (Rec. 709 weights) of at least 10 % of the current brightness step's full white.
+// It runs on the 8-bit frame that is actually sent (after limit() and dither()) and uses exactly the
+// rule tools/sim/safety_report.py measures with, so what it counts is what the check counts.
+// It only ever scales a frame DOWN, so it cannot raise LED current or exceed a brightness ceiling.
+// Once 5 reversals have happened in the last second, a further rise is held to 7 % above the low,
+// under the 10 % that would count, so at most 6 reversals = 3 flashes fit in any second.
+// Checked by tools/sim (every look, step and layout, a 10 Hz strobe, random light) via gates.py.
+class FlashLimiter {
+ public:
+  static constexpr float kThreshold = 0.10f;  // a reversal this big (fraction of step full white) counts
+  static constexpr float kGuard = 0.07f;      // a blocked rise is held this far above the low
+  static constexpr uint32_t kWindowMs = 1000;
+  static constexpr int kMaxReversals = 6;     // 3 flashes
+
+  // bright: the step's ceiling (0..1, as passed to Show::render). nowMs: when this frame is shown.
+  void apply(RGB8 *px, int n, float bright, uint32_t nowMs) {
+    if (n <= 0 || bright <= 0.0f) return;
+    while (count_ > 0 && nowMs - times_[head_] >= kWindowMs) { head_ = (head_ + 1) % kMaxReversals; count_--; }
+    float y = luma(px, n, bright);
+    if (!started_) { hi_ = lo_ = y; started_ = true; }
+    if (dir_ <= 0 && y - lo_ >= kGuard && count_ >= kMaxReversals - 1) {
+      float k = (lo_ + kGuard) / y;  // < 1: scale down only, rounding down
+      uint32_t q = (uint32_t)(k * 256.0f);
+      for (int i = 0; i < n; i++) {
+        px[i].r = (uint8_t)((px[i].r * q) >> 8);
+        px[i].g = (uint8_t)((px[i].g * q) >> 8);
+        px[i].b = (uint8_t)((px[i].b * q) >> 8);
+      }
+      y = luma(px, n, bright);
+    }
+    // Track reversals of what is shown: same rule as safety_report.transitions().
+    if (y > hi_) hi_ = y;
+    if (y < lo_) lo_ = y;
+    if (dir_ >= 0 && hi_ - y >= kThreshold) { push(nowMs); dir_ = -1; lo_ = y; }
+    else if (dir_ <= 0 && y - lo_ >= kThreshold) { push(nowMs); dir_ = 1; hi_ = y; }
+  }
+  int reversalsInWindow() const { return count_; }
+
+ private:
+  static float luma(const RGB8 *px, int n, float bright) {
+    float sum = 0;
+    for (int i = 0; i < n; i++) sum += 0.2126f * px[i].r + 0.7152f * px[i].g + 0.0722f * px[i].b;
+    return sum / (n * bright * 255.0f);
+  }
+  void push(uint32_t t) {
+    if (count_ == kMaxReversals) { head_ = (head_ + 1) % kMaxReversals; count_--; }  // keeps the ring safe
+    times_[(head_ + count_) % kMaxReversals] = t;
+    count_++;
+  }
+  uint32_t times_[kMaxReversals] = {};
+  int head_ = 0, count_ = 0, dir_ = 0;
+  float hi_ = 0, lo_ = 0;
+  bool started_ = false;
+};
+
 }  // namespace power

@@ -78,12 +78,11 @@ def main():
     s = safety_report.report(show, quiet=True)
     check("safety", "LED current, worst frame / budget", s["current_over"], "<=", 1.01)
     check("safety", "pixel above its brightness ceiling, PWM", s["pixel_over"], "<=", 0, fmt="{:+.0f}")
-    # Whole-matrix flashes per second, WCAG 2.3.1 style (10 % of the step's full white). The ripple
-    # look reaches 11/s today, from onset accents (hi-hats), so this is a baseline, not the 3/s rule
-    # yet: the owner decides whether the WCAG limit applies to a band this small (see the PR).
+    # Whole-matrix flashes per second, WCAG 2.3.1 style (10 % of the step's full white).
+    # Product safety line: never more than 3 per second, enforced by power::FlashLimiter.
     for look, v in s["flashes"].items():
-        check("safety", f"flashes per second, {look} (baseline; WCAG says 3)", v, "<=",
-              {"ripple": 11.0, "orb": 3.5, "penlight": 3.5}[look], fmt="{:.1f}")
+        check("safety", f"flashes per second, {look}", v, "<=", 3.0, fmt="{:.1f}")
+    check("safety", "flashes per second, strobe and random light into the limiter", s["strobe"], "<=", 3.0, fmt="{:.1f}")
 
     # ---- beat detector ----
     import robust_report as rr
@@ -109,12 +108,15 @@ def main():
     # ---- light show ----
     import react_report
     R = react_report.report(show, seeds=2, quiet=True)
-    check("show", "music alone: beats with a visible jump %", R["music alone"]["hit"], ">=", 95, fmt="{:.0f}")
-    check("show", "music alone: beat / gap brightness", R["music alone"]["punch"], ">=", 6.0, fmt="{:.1f}")
-    check("show", "talking as loud as the music: visible jump %", R["+ talking as loud as the music"]["hit"], ">=", 68, fmt="{:.0f}")
+    # Show gates measure what is sent, so they include the 3 flashes/s limiter. Before the cap these
+    # were 98 %, 7.0, 74 % and 9.9; the cap costs some beats because onset accents use up the
+    # budget. These are the capped baselines; tuning the show to spend its budget on beats is open.
+    check("show", "music alone: beats with a visible jump %", R["music alone"]["hit"], ">=", 87, fmt="{:.0f}")
+    check("show", "music alone: beat / gap brightness", R["music alone"]["punch"], ">=", 4.8, fmt="{:.1f}")
+    check("show", "talking as loud as the music: visible jump %", R["+ talking as loud as the music"]["hit"], ">=", 56, fmt="{:.0f}")
     import punch_report
     P = punch_report.report(show, quiet=True)
-    check("show", "kicks on the grid: median contrast", P["on"], ">=", 8.0, fmt="{:.1f}")
+    check("show", "kicks on the grid: median contrast", P["on"], ">=", 7.5, fmt="{:.1f}")
     # Kicks between beats look weak (found 2026-12-10). The kick-first show change must make this pass.
     check("show", "kicks between beats: worst clip median contrast", P["worst_off"], ">=", 3.0, kind="known-fail", fmt="{:.1f}")
     info("show", "kicks between beats: share under 3x %", P["weak_off"], fmt="{:.0f}")
