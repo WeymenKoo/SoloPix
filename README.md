@@ -8,7 +8,7 @@ Designed by **Weymen Koo**.
 <!-- Product renders go here when they are ready. -->
 <p align="center">
   <img src="hardware/RevA/Images/render_RevA_top.png" alt="SoloPix RevA board, top: 16 LEDs" width="45%">
-  <img src="hardware/RevA/Images/render_RevA_iso.png" alt="SoloPix RevA board, angled view" width="45%">
+  <img src="hardware/RevA/Images/render_RevA_bottom.png" alt="SoloPix RevA board, bottom: ESP32-C3 module, microphone, charger, USB-C" width="45%">
 </p>
 <p align="center"><em>KiCad renders of the RevA board.</em></p>
 
