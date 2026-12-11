@@ -6,4 +6,4 @@ Case work for SoloPix RevA. **Concept stage:** nothing here has been printed or 
 
 | Folder | What |
 |---|---|
-| [`mockup/`](mockup) | Concept mockup of a frosted case: README, concept renders, STL |
+| [`enclosure/`](enclosure) | Current case draft: README, concept renders, STL |
