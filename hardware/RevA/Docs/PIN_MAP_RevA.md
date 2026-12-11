@@ -1,6 +1,6 @@
 # SoloPix RevA pin map
 
-Firmware hand-off. "A10" is the earlier, larger Glowstick design this board was simplified from. Source: schematic sheet 3 (`3_mcu.kicad_sch`).
+Firmware hand-off. "A10" is the earlier, larger design this board was simplified from. Source: schematic sheet 3 (`3_mcu.kicad_sch`).
 
 | GPIO | Net | Use | Change from A10 |
 |---|---|---|---|

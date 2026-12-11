@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record raw mic audio from the glowstick over USB serial into a 24-bit WAV.
+"""Record raw mic audio from the SoloPix board over USB serial into a 24-bit WAV.
 
 Usage: capture.py OUT.wav [PORT]      (PORT e.g. COM5 on Windows; found automatically on a Mac/Linux)
 The firmware streams 30 s when it receives 'r'. The port is opened without touching DTR/RTS,

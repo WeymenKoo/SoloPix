@@ -1,4 +1,4 @@
-// Glowstick firmware. Hardware specifics (pins, LED matrix, battery) are in Board.h.
+// SoloPix firmware. Hardware specifics (pins, LED matrix, battery) are in Board.h.
 //
 // Controls
 //   One-button boards (breadboard):  short = next look, double-click = penlight colour,

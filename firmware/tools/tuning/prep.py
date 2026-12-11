@@ -1,4 +1,4 @@
-"""Convert dataset audio to 16 kHz int32 (24-bit) as the glowstick mic would hear it.
+"""Convert dataset audio to 16 kHz int32 (24-bit) as the SoloPix mic would hear it.
 
 Writes <out>/<id>.clean.npy and <out>/<id>.dev.npy (device simulation: speaker/venue EQ,
 room reverb, crowd noise, level, mic noise floor)."""
