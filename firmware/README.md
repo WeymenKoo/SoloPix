@@ -643,3 +643,7 @@ Notes:
 - KiCad official libraries 7.0.11 (CC-BY-SA 4.0 with the library exception); ESP32-C3-MINI-1
   footprint and 3D model from Espressif `kicad-libraries` (CC-BY-SA 4.0); ICM-42670-P symbol,
   footprint and model from Espressif `esp-rust-board` (CERN-OHL).
+
+## Licence
+
+Copyright (C) 2026 Weymen Koo. The firmware and its tools are licensed under the GNU General Public License v3.0 ([LICENSE](LICENSE)).
