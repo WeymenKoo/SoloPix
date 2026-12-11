@@ -1,0 +1,33 @@
+CM=   1p RCELL=0.10  inrush 12.72 A  VBAT dip 1268 mV  rise 0.01 ms
+CM=   1p RCELL=0.20  inrush 8.84 A  VBAT dip 1760 mV  rise 0.02 ms
+CM=   1p RCELL=0.35  inrush 6.17 A  VBAT dip 2147 mV  rise 0.03 ms
+CM=  10n RCELL=0.10  inrush 1.41 A  VBAT dip 137 mV  rise 0.10 ms
+CM=  10n RCELL=0.20  inrush 1.35 A  VBAT dip 262 mV  rise 0.11 ms
+CM=  10n RCELL=0.35  inrush 1.27 A  VBAT dip 429 mV  rise 0.11 ms
+CM=  47n RCELL=0.10  inrush 0.40 A  VBAT dip 36 mV  rise 0.41 ms
+CM=  47n RCELL=0.20  inrush 0.40 A  VBAT dip 71 mV  rise 0.41 ms
+CM=  47n RCELL=0.35  inrush 0.39 A  VBAT dip 122 mV  rise 0.42 ms
+CM= 100n RCELL=0.10  inrush 0.23 A  VBAT dip 19 mV  rise 0.84 ms
+CM= 100n RCELL=0.20  inrush 0.23 A  VBAT dip 39 mV  rise 0.85 ms
+CM= 100n RCELL=0.35  inrush 0.23 A  VBAT dip 67 mV  rise 0.86 ms
+CM= 220n RCELL=0.10  inrush 0.15 A  VBAT dip 11 mV  rise 1.83 ms
+CM= 220n RCELL=0.20  inrush 0.15 A  VBAT dip 22 mV  rise 1.83 ms
+CM= 220n RCELL=0.35  inrush 0.15 A  VBAT dip 38 mV  rise 1.85 ms
+drop typ FET  VCELL=4.2 ILED=0.08  VBAT 4.168  VLED 4.163  switch drop 6 mV  Vgs -3.79
+drop max FET  VCELL=4.2 ILED=0.08  VBAT 4.145  VLED 4.137  switch drop 8 mV  Vgs -3.77
+drop typ FET  VCELL=4.2 ILED=0.16  VBAT 4.152  VLED 4.143  switch drop 10 mV  Vgs -3.77
+drop max FET  VCELL=4.2 ILED=0.16  VBAT 4.117  VLED 4.103  switch drop 13 mV  Vgs -3.74
+drop typ FET  VCELL=4.2 ILED=0.35  VBAT 4.114  VLED 4.095  switch drop 19 mV  Vgs -3.74
+drop max FET  VCELL=4.2 ILED=0.35  VBAT 4.050  VLED 4.024  switch drop 26 mV  Vgs -3.68
+drop typ FET  VCELL=3.7 ILED=0.08  VBAT 3.668  VLED 3.662  switch drop 6 mV  Vgs -3.33
+drop max FET  VCELL=3.7 ILED=0.08  VBAT 3.645  VLED 3.636  switch drop 8 mV  Vgs -3.31
+drop typ FET  VCELL=3.7 ILED=0.16  VBAT 3.652  VLED 3.642  switch drop 10 mV  Vgs -3.32
+drop max FET  VCELL=3.7 ILED=0.16  VBAT 3.617  VLED 3.603  switch drop 14 mV  Vgs -3.29
+drop typ FET  VCELL=3.7 ILED=0.35  VBAT 3.614  VLED 3.594  switch drop 20 mV  Vgs -3.29
+drop max FET  VCELL=3.7 ILED=0.35  VBAT 3.550  VLED 3.523  switch drop 28 mV  Vgs -3.23
+drop typ FET  VCELL=3.4 ILED=0.08  VBAT 3.368  VLED 3.362  switch drop 6 mV  Vgs -3.06
+drop max FET  VCELL=3.4 ILED=0.08  VBAT 3.345  VLED 3.336  switch drop 9 mV  Vgs -3.04
+drop typ FET  VCELL=3.4 ILED=0.16  VBAT 3.352  VLED 3.342  switch drop 11 mV  Vgs -3.05
+drop max FET  VCELL=3.4 ILED=0.16  VBAT 3.317  VLED 3.302  switch drop 14 mV  Vgs -3.02
+drop typ FET  VCELL=3.4 ILED=0.35  VBAT 3.314  VLED 3.294  switch drop 21 mV  Vgs -3.01
+drop max FET  VCELL=3.4 ILED=0.35  VBAT 3.250  VLED 3.221  switch drop 29 mV  Vgs -2.95

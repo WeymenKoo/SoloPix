@@ -1,0 +1,63 @@
+* SoloPix - LED rail switched straight from the 1S cell (AO3401A high-side, AO3400A gate pull-down)
+* Question: what does switching 64 LEDs' capacitance onto the cell do to VBAT, and what does the rail lose at load?
+* Runs in ngspice (checked, ngspice 42) and is written in syntax LTspice also accepts (not opened in LTspice).
+* ngspice: ngspice -b 01_led_rail_switch.cir      LTspice: File > Open (netlist), Run. For sweeps use the .step lines.
+*
+* ---- parameters (one edit per sweep) -------------------------------------------------------------------------
+.param VCELL=4.2      ; cell open-circuit voltage: 4.2 full, 3.7 nominal, 3.4 near cut-off
+.param RCELL=0.20     ; cell ESR + protection FETs + JST contacts + leads (ASSUMED 0.10 to 0.35 ohm, measure the cell)
+.param CM=100n        ; gate-to-drain slew capacitor (the soft-start part). 1p = not fitted
+.param RG=10k         ; gate pull-down resistor (through Q2)
+.param RGS=100k       ; gate-to-source resistor (rail off when Q2 is off)
+.param CBULK=44u      ; 2 x 22 uF at the matrix (nominal; less under DC bias, so nominal is the worst case for inrush)
+.param CDEC=6.4u      ; 64 x 100 nF
+.param IIDLE=38m      ; 64 x 0.6 mA quiescent (WS2812B-2020 datasheet V1.5: "< 0.6 mA")
+.param ILED=0.16      ; lit current step: 0.16 A = firmware peak at 20 %, 0.35 A = firmware limit kLedBudgetMa
+.param ISYS=40m       ; MCU side, drawn from VBAT through the LDO
+.param KPP=26.7 RDS=0.018   ; AO3401A typ. Max corner: KPP=18.8 RDS=0.024 (60 / 85 mohm at -4.5 / -2.5 V)
+*.step param CM list 1p 10n 100n 220n
+*.step param RCELL list 0.10 0.20 0.35
+*
+* ---- cell and the always-on side -----------------------------------------------------------------------------
+Vcell cell 0 {VCELL}
+Vs    cell c1 0            ; 0 V source: I(Vs) is the cell current
+Rcell c1 vbat {RCELL}
+Cvbat vbat 0 10u
+Isys  vbat 0 {ISYS}
+* ---- the switch ----------------------------------------------------------------------------------------------
+M1  vled gate vbat AO3401A
+Rgs vbat gate {RGS}
+Cm  gate vled {CM}
+Rg  gate gdrv {RG}
+M2  gdrv en 0 AO3400A
+Rpd en 0 100k
+Vio en 0 PULSE(0 3.3 1m 100n 100n 60m 1)
+* ---- the matrix ----------------------------------------------------------------------------------------------
+Resr vled cb 5m
+Cbulk cb 0 {CBULK}
+Cdec vled 0 {CDEC}
+Rleak vled 0 1Meg
+Bvgs vgs 0 V = V(gate)-V(vbat)
+* idle current of 64 controller ICs, ramping in between 1.5 V and 3.0 V (ASSUMED shape)
+Bidle vled 0 I = {IIDLE} * min(max((V(vled)-1.5)/1.5, 0), 1)
+* lit LEDs: a current step at 30 ms that collapses when the rail falls under 3.0 V (ASSUMED compliance, not a WS2812 model)
+Bled  vled 0 I = {ILED} * u(time-30m) * min(max((V(vled)-3.0)/0.2, 0), 1)
+*
+* AO3401A: Vth -0.9 V typ, 47 mohm at -4.5 V, 60 mohm at -2.5 V, Ciss 645 pF, Crss 55 pF, Rg 7.8 ohm (AOS datasheet rev 3)
+.model AO3401A VDMOS(pchan Vto=-0.9 Kp={KPP} Rs={RDS} Rd={RDS} Rg=7.8 Cgdmax=250p Cgdmin=55p Cgs=590p Cjo=80p Is=1e-11 Rb=0.05)
+* AO3400A: generic fit (Vth 1.05 V, about 30 mohm at 2.5 V); only used as a switch here
+.model AO3400A VDMOS(Vto=1.05 Kp=25 Rs=0.01 Rd=0.01 Rg=3 Cgdmax=200p Cgdmin=50p Cgs=580p Cjo=75p Is=1e-11 Rb=0.05)
+*
+.tran 2u 120m 0 2u
+.meas tran I_INRUSH_PK  MAX I(Vs) FROM=1m TO=29m
+.meas tran VBAT_MIN_ON  MIN V(vbat) FROM=1m TO=29m
+.meas tran VBAT_BEFORE  FIND V(vbat) AT=0.9m
+.meas tran T10 WHEN V(vled)=0.4 RISE=1
+.meas tran T90 WHEN V(vled)=3.0 RISE=1
+.meas tran VLED_IDLE    FIND V(vled) AT=29m
+.meas tran VBAT_IDLE    FIND V(vbat) AT=29m
+.meas tran VLED_LOAD    FIND V(vled) AT=59m
+.meas tran VBAT_LOAD    FIND V(vbat) AT=59m
+.meas tran VLED_OFF     FIND V(vled) AT=119m
+.meas tran VGS_ON       FIND V(vgs) AT=59m
+.end

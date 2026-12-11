@@ -1,0 +1,101 @@
+(version 1)
+# Design rules. Fab: JLCPCB. Stackup: jlc04161h-7628.
+
+(rule "fab track"
+  (constraint track_width (min 0.09mm))
+  # Clearance floor raised from 0.09 to 0.10 mm, JLCPCB's pad-to-track minimum (design review S2, 2026-12-11).
+  (constraint clearance (min 0.10mm)))
+
+(rule "fab via"
+  (constraint via_diameter (min 0.45mm))
+  (constraint hole_size (min 0.2mm))
+  (condition "A.Type == 'Via'"))
+
+(rule "USB_90 geometry"
+  # 0.20 mm lines, 0.10 mm gap on L4 over the L3 GND plane (0.2104 mm 7628 prepreg, Er about 4.4):
+  # about 94 ohm differential bare, about 90 ohm under solder mask. Owner chose 0.2 mm lines, 2026-12-11.
+  (layer outer)
+  (constraint track_width (min 0.19mm) (opt 0.20mm) (max 0.21mm))
+  (constraint diff_pair_gap (min 0.10mm) (opt 0.10mm))
+  # Uncoupled and skew limits are loose on purpose: full-speed USB (12 Mbps, 83 ns bit) tolerates far more.
+  # The uncoupled length is the ESD part's 1.9 mm pin spread and the USB-C A/B links (A7-B7 loops under the pads).
+  (constraint diff_pair_uncoupled (max 12mm))
+  (constraint skew (max 2mm))
+  (condition "A.NetClass == 'USB_90'"))
+
+(rule "USB_90 outer layers only (impedance defined against the L3 GND plane)"
+  (layer inner)
+  (constraint disallow track)
+  (condition "A.NetClass == 'USB_90'"))
+
+(rule "DIFF_100 geometry"
+  (layer outer)
+  (constraint track_width (min 0.175mm) (opt 0.185mm) (max 0.195mm))
+  (constraint diff_pair_gap (min 0.140mm) (opt 0.150mm) (max 0.160mm))
+  (condition "A.NetClass == 'DIFF_100'"))
+
+(rule "DIFF_100 outer layers only (impedance defined against L2/L3 planes)"
+  (layer inner)
+  (constraint disallow track)
+  (condition "A.NetClass == 'DIFF_100'"))
+
+(rule "SE_50 geometry"
+  (layer outer)
+  (constraint track_width (min 0.312mm) (opt 0.322mm) (max 0.332mm))
+  (condition "A.NetClass == 'SE_50'"))
+
+(rule "SE_50 outer layers only (impedance defined against L2/L3 planes)"
+  (layer inner)
+  (constraint disallow track)
+  (condition "A.NetClass == 'SE_50'"))
+
+# ---- JLCPCB capability floors added for this board (multilayer, 1 oz). Source: jlcpcb.com/capabilities (read 2026-12-02). Re-read the page before ordering; floors change.
+(rule "JLC hole to hole"
+  (constraint hole_to_hole (min 0.5mm)))
+
+(rule "JLC copper to board edge"
+  (constraint edge_clearance (min 0.3mm)))
+
+(rule "JLC annular ring"
+  (constraint annular_width (min 0.125mm))
+  (condition "A.Type == 'Via'"))
+
+(rule "JLC silkscreen text"
+  (constraint text_height (min 0.8mm))
+  (constraint text_thickness (min 0.15mm))
+  (layer "?.Silkscreen"))
+
+(rule "JLC silkscreen to pad"
+  (constraint silk_clearance (min 0.15mm))
+  (layer outer)
+  (condition "A.Type == 'Pad'"))
+
+# House rule: no vias inside SMD pads (rework, solder wicking). Remove only if via-in-pad is asked for.
+(rule "no via in SMD pad"
+  (constraint hole_clearance (min 0.15mm))
+  (condition "A.Type == 'Via' && B.Type == 'Pad' && B.Pad_Type == 'SMD'"))
+
+# ---- The two lines of one USB pair sit at the pair gap (0.10 mm), which is closer than the USB_90 class clearance
+# ---- (0.2 mm). Without this rule KiCad reports every coupled millimetre as a clearance error. Added 2026-12-09.
+(rule "USB pair: the two lines may sit at the pair gap"
+  (constraint clearance (min 0.10mm))
+  (condition "A.NetClass == 'USB_90' && B.NetClass == 'USB_90'"))
+
+# ---- The pair may sit at its 0.10 mm gap. To every other net the pair keeps 0.2 mm.
+(rule "USB pair to other nets"
+  # Tracks and vias of the pair keep 0.2 mm to other nets. The ESP32 and USB-C pads themselves keep the fab floor,
+  # because the owner's nMODE_BTN track runs 0.11 mm from U4 pin 27 between the module pins.
+  (constraint clearance (min 0.2mm))
+  (condition "A.NetClass == 'USB_90' && A.Type != 'Pad' && B.NetClass != 'USB_90'"))
+
+# ---- The board edge locates the board in the enclosure: tracks, vias and pours keep 0.5 mm from it (aim for 1 mm).
+# ---- Battery nets are excepted (owner, 2026-12-10).
+(rule "Enclosure: copper keeps 0.5 mm from the board edge"
+  (constraint edge_clearance (min 0.5mm))
+  (condition "(A.Type == 'Track' || A.Type == 'Via' || A.Type == 'Zone') && A.NetName != '/2 Power/BAT_P' && A.NetName != '/2 Power/BAT_F' && A.NetName != 'VBAT'"))
+
+# ---- U1 and Q2 library silk outlines land 0.09-0.10 mm from the neighbouring R1 / C5 pads on this dense layout.
+# ---- The outlines touch the pads' mask openings by up to 0.07 mm; JLC clips silk off exposed copper, so these two are accepted (2026-12-11).
+(rule "Silk: U1 and Q2 outlines next to R1 / C5"
+  (constraint silk_clearance (min 0mm))
+  (condition "(A.Type == 'Pad' || B.Type == 'Pad') && ((A.memberOfFootprint('U1') && B.memberOfFootprint('R1')) || (A.memberOfFootprint('R1') && B.memberOfFootprint('U1')) || (A.memberOfFootprint('Q2') && B.memberOfFootprint('C5')) || (A.memberOfFootprint('C5') && B.memberOfFootprint('Q2')))"))

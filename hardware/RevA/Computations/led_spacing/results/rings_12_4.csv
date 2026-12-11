@@ -1,0 +1,7 @@
+layout,gap_mm,uneven_all_on,face_dark_over_bright,bleed_to_nearest,closest_pair_mm
+rings 12 + 4,5.0,0.235,0.177,0.123,8.63
+rings 12 + 4,6.0,0.184,0.225,0.173,8.63
+rings 12 + 4,7.0,0.18,0.266,0.228,8.63
+4 x 4 grid (same outline),5.0,0.257,0.202,0.101,9.42
+4 x 4 grid (same outline),6.0,0.203,0.252,0.144,9.42
+4 x 4 grid (same outline),7.0,0.175,0.292,0.192,9.42
