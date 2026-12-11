@@ -5,12 +5,14 @@ Open hardware, built around an ESP32-C3. This repository is where it is being de
 
 Designed by **Weymen Koo**.
 
-<!-- Product renders go here when they are ready. -->
+<p align="center"><img src="docs/renders/hero_concept.jpg" alt="Concept render: SoloPix in a frosted case on a fabric strap, lit" width="80%"></p>
+<p align="center"><em>Concept render. The case has not been printed yet and the light is illustrative.</em></p>
+
 <p align="center">
-  <img src="hardware/RevA/Images/render_RevA_top.png" alt="SoloPix RevA board, top: 16 LEDs" width="45%">
-  <img src="hardware/RevA/Images/render_RevA_bottom.png" alt="SoloPix RevA board, bottom: ESP32-C3 module, microphone, charger, USB-C" width="45%">
+  <img src="docs/renders/two_boards.jpg" alt="Render of two RevA boards, top and bottom" width="49%">
+  <img src="docs/renders/pulse_concept.gif" alt="Concept animation of the case pulsing" width="38%">
 </p>
-<p align="center"><em>KiCad renders of the RevA board.</em></p>
+<p align="center"><em>Left: the RevA board, top and bottom (render). Right: concept animation of a pulse through the case.</em></p>
 
 ## Status
 

@@ -2,7 +2,7 @@
 
 SoloPix RevA, designed by **Weymen Koo**: the board everything in this repository is built around.
 
-<!-- RENDER: RevA product render goes here -->
+![Render of two RevA boards, top and bottom](../docs/renders/two_boards.jpg)
 
 | Folder | What |
 |---|---|

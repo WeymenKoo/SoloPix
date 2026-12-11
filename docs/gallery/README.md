@@ -165,7 +165,16 @@ saved step: parts moved, text turned, art added.
 <p align="center"><img src="img/05_iso_cell_alt.png" alt="Cell, alternative" width="560"></p>
 *The same check with a different cell model.*
 
-<!-- RENDER: final product renders (board, and case marked "concept render") go here -->
+### The product renders
+
+<p align="center"><img src="../renders/two_boards.jpg" alt="Two RevA boards" width="560"></p>
+*Two RevA boards, top and bottom.*
+
+<p align="center"><img src="../renders/opening_concept.jpg" alt="Case opening, concept render" width="560"></p>
+*Concept render: the case opening, board and cell inside.*
+
+<p align="center"><img src="../renders/hero_concept.jpg" alt="Closed and lit, concept render" width="560"></p>
+*Concept render: closed and lit on the strap. The light is illustrative.*
 
 ## 6. It lights up
 
