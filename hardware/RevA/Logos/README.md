@@ -5,8 +5,8 @@ board, in four groups you can select in the PCB editor: "Pixel art top: silk", "
 "bare copper squares" groups. One 3 x 5 pixel alphabet (0.2 mm cells, 1.0 mm tall) is used for every label.
 
 Bottom: SO / LO and P, I, X in blocks; a crowd of 0.55 mm pixels on a grid tilted 7 degrees that falls out of line
-toward the middle; a ring of squares round each mounting hole and half rings round the UART pads; a pixel toucan
-perched above SO. The only words are PWR at SW1 and MODE at SW2 (knockout bars), the revision block
+toward the middle; a ring of squares round each mounting hole and half rings round the UART pads;
+wherever nothing else sits, the grid simply carries on. The only words are PWR at SW1 and MODE at SW2 (knockout bars), the revision block
 "REV A / 12.26 / BLEND / OUT.", and a knockout bar in front of J2 with + at pin 1 and a skull over the - at pin 2.
 TH1 gets a small flame instead of a label. Test pads and parts carry no text on the silkscreen; every designator is in
 the assembly drawing (`Docs/Assembly/`). Under the module there is a line of text, in a slanted pixel-and-triangle
