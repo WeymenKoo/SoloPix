@@ -1,30 +1,34 @@
 # Silkscreen artwork
 
-Silkscreen for SoloPix (white mask, black silk). The SOLOPIX wordmark is LOGO1
-(`lib/lib_fp/SoloPix_Art.pretty`), traced from the PNG below. Every other word on the board is plain KiCad text in
-JetBrains Mono ExtraBold, italic, so it can be edited in the PCB editor. Install the font
-([JetBrains Mono, SIL OFL 1.1](https://github.com/JetBrains/JetBrainsMono)) before opening the board; CI installs it
-itself (`.github/workflows/hardware-outputs.yml`).
+Silkscreen for SoloPix (white mask, black silk). All of the artwork is drawn as filled polygons straight on the
+board, in four groups you can select in the PCB editor: "Pixel art top: silk", "Pixel art bottom: silk" and the two
+"bare copper squares" groups. One 3 x 5 pixel alphabet (0.2 mm cells, 1.0 mm tall) is used for every label.
 
-| File | Size | Notes |
-|---|---|---|
-| `Logo_SoloPix_Blade3D_1270dpi*.png` | SOLOPIX wordmark | custom-drawn lettering (no font licence involved) |
-| `Nameplate_Weymen_1270dpi*.png` | 21.6 x 3.2 mm | original art for the top line DESIGNED BY WEYMEN K, now board text |
+Bottom: SO / LO and P, I, X in blocks; a crowd of 0.55 mm pixels on a grid tilted 7 degrees that falls out of line
+toward the middle; a ring of squares round each mounting hole. The labels are part of the graphic and stay next to
+what they name: PWR at SW1 and MODE at SW2 (knockout bars), test pads by signal name (3V3, GND, VBAT, VLED, EN and
+the UART group 3V3/GND/IO9/RX/TX), NTC at TH1 with a small flame, CHG at the charge LED D2, USB-C beside J1, and a
+knockout bar in front of J2 with + at pin 1 and - at pin 2. "REV A / 12.26 / BLEND OUT." is the revision block.
+"Antenna Area" under the ESP32 antenna is part of the module footprint, and there is a line of text under the module
+for whoever desolders it. Designators are in the assembly drawing (`Docs/Assembly/`).
 
-Bottom: "Antenna Area" under the ESP32 antenna (part of the ESP32-C3-MINI-1 footprint); knockout text
-(silk box, bare letters) PWR at SW1 and MODE at SW2; a polarity box in front of J2 (as long as the connector, split in
-two: the pin 1 half filled with + knocked out, the pin 2 half an open outline with a silk -); "NTC" at TH1, "CHG"
-at the charge LED D2, "USB-C" at J1. No designators on the silkscreen: test pads carry their signal name
-instead (3V3, GND, VBAT, VLED, EN; the UART group 3V3/GND/IO9/RX/TX with every label above its pad). Designators
-are in the assembly drawing;
-every designator is in the assembly drawing (`Docs/Assembly/`).
-Also on the bottom: "REV A" and "DEC 2026" (1.0 mm text) and a QR code (version 3-M, 29 x 0.25 mm
-modules, mirrored so it reads from the bottom) for https://github.com/WeymenKoo/SoloPix, tagged GITHUB,
-between PWR and MODE. It was checked by decoding the render. All bottom text reads with the board held USB-C
-on the left and the ESP32 on the right.
-Top: designators hidden; a box marks LED 1 (D3, first in the chain); a loose wire line, with one tangle between D5 and D9 and an unplugged plug on a tail after D18, traces the
-LED data chain D3 > D7 > D11 > D15 > D4 > D8 > D12 > D16 > D5 > D9 > D13 > D17 > D6 > D10 > D14 > D18;
-"DO NOT COVER" with an arrow at the mic port.
+Top: SOLOPIX in blocks with a short extrusion, in the antenna strip; "DO NOT COVER" with an arrow at the mic port; a
+box marks LED 1 (D3); a loose wire line, with one tangle between D5 and D9 and an unplugged pixel plug on a tail
+after D18, traces the LED data chain D3 > D7 > D11 > D15 > D4 > D8 > D12 > D16 > D5 > D9 > D13 > D17 > D6 > D10 >
+D14 > D18; a stamp "DESIGNED BY" with the name blocked out, and "FILE 12.2026".
+
+Bare copper squares: 0.5 mm solder mask openings, on the top only over the solid VLED pour and on the bottom only
+over the solid GND pour. Each is at least 0.5 mm from any via, track, pad or other net, and none is in the antenna
+keep-out. They come out gold with ENIG and silver with HASL.
+
+Checked for JLCPCB: lines >= 0.15 mm (the text under the module has 0.13 mm diagonals), gaps >= 0.20 mm, 0.25 mm
+from pads.
+
+## Earlier artwork (not on the board any more)
+
+| File | Notes |
+|---|---|
+| `Logo_SoloPix_Blade3D_1270dpi*.png`, `lib/lib_fp/SoloPix_Art.pretty/Logo_SoloPix_Blade3D.kicad_mod` | first SOLOPIX wordmark, custom-drawn lettering |
+| `Nameplate_Weymen_1270dpi*.png` | first name plate, 21.6 x 3.2 mm |
 
 PNGs carry 1270 DPI, so KiCad's Image Converter imports them at the sizes above.
-Checked for JLCPCB: lines >= 0.15 mm, gaps >= 0.20 mm.
