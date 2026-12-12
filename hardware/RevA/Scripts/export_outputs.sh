@@ -45,9 +45,9 @@ $CLI pcb export step --subst-models --no-dnp -f -o "STEP/$P.step" "$P.kicad_pcb"
 
 echo "== renders"
 for side in top bottom; do
-  $CLI pcb render --side $side --quality high --width 1960 --height 1960 -o "Images/render_RevA_$side.png" "$P.kicad_pcb" || echo "render $side failed (needs KiCad 9+)"
+  $CLI pcb render --side $side --quality high --use-board-stackup-colors --width 1960 --height 1960 -o "Images/render_RevA_$side.png" "$P.kicad_pcb" || echo "render $side failed (needs KiCad 9+)"
 done
-$CLI pcb render --side top --rotate '-45,0,45' --zoom 0.8 --quality high --width 1960 --height 1456 -o "Images/render_RevA_iso.png" "$P.kicad_pcb" || echo "render iso failed"
+$CLI pcb render --side top --rotate '-45,0,45' --zoom 0.8 --quality high --use-board-stackup-colors --width 1960 --height 1456 -o "Images/render_RevA_iso.png" "$P.kicad_pcb" || echo "render iso failed"
 # Schematic previews for the README (needs poppler's pdftoppm; skipped where it is missing)
 if command -v pdftoppm >/dev/null; then
   rm -f Images/schematic_RevA-*.png
