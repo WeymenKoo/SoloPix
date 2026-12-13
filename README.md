@@ -5,14 +5,14 @@ Open hardware, built around an ESP32-C3. This repository is where it is being de
 
 Designed by **Weymen Koo**.
 
-<p align="center"><img src="docs/renders/hero_concept.jpg" alt="Concept render: SoloPix in a frosted case on a fabric strap, lit" width="80%"></p>
-<p align="center"><em>Concept render. The case has not been printed yet and the light is illustrative.</em></p>
+<p align="center"><img src="docs/renders/hero_concept.jpg" alt="Render: SoloPix in a frosted case on a fabric strap, lit" width="80%"></p>
 
 <p align="center">
-  <img src="docs/renders/two_boards.jpg" alt="Render of two RevA boards, top and bottom" width="49%">
-  <img src="docs/renders/pulse_concept.gif" alt="Concept animation of the case pulsing" width="38%">
+  <img src="docs/renders/board.jpg" alt="Render of the RevA board" width="40%">
+  <img src="docs/renders/exploded_concept.jpg" alt="Exploded render: case, board, LiPo cell and strap" width="40%">
 </p>
-<p align="center"><em>Left: the RevA board, top and bottom (render). Right: concept animation of a pulse through the case.</em></p>
+<p align="center"><em>Rendered from the KiCad board and CAD case files. Left: the RevA board as ordered. Right: exploded view
+with the 500 mAh cell. The case is a concept that has not been printed yet, and the light is illustrative.</em></p>
 
 ## Status
 
@@ -20,7 +20,7 @@ Designed by **Weymen Koo**.
 |---|---|
 | Breadboard prototype (ESP32-C3 dev kit, same microphone, 5 × 5 LED grid) | Working: the firmware was developed on it |
 | RevA board design | Done: schematic, layout and design-rule checks pass |
-| RevA boards | Not ordered yet |
+| RevA boards | Ordered (December 2026), not tested yet |
 | Board bring-up and testing | Next |
 | Firmware on RevA | After bring-up |
 | Case | Concept stage, test prints next |

@@ -14,7 +14,7 @@ alb = cv2.resize((board / 255) ** 2.2, (BW, BH), interpolation=cv2.INTER_AREA)
 vv, uu = np.mgrid[0:BH, 0:BW].astype(np.float32)
 gx, gy = uu / S, vv / S
 d2 = np.stack([(gx - x) ** 2 + (gy - y) ** 2 for x, y in zip(lx, ly)])
-core = np.stack([np.clip(1.2 - np.maximum(abs(gx - x), abs(gy - y)) / 1.0, 0, 1) for x, y in zip(lx, ly)])  # 2x2 mm package
+core = np.clip(1.25 - np.sqrt(d2) / 0.85, 0, 1) ** 1.5    # round orb: the LED as seen through a diffuser
 spill = np.exp(-d2 / (2 * 2.4 ** 2)) * 0.6 + np.exp(-d2 / (2 * 6.5 ** 2)) * 0.06
 FONT = "/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf"
 f_l, f_s = ImageFont.truetype(FONT, 17), ImageFont.truetype(FONT, 12)
