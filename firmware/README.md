@@ -1,5 +1,7 @@
 # Firmware
 
+Written by Claude (Anthropic).
+
 The SoloPix firmware listens to the room through the board's microphone, finds the beat of the music, and lights
 the 16 LEDs on it. It tracks the beat itself rather than the loudness, so the light lands on the beat and keeps
 going through a quiet verse. When there is nothing to react to, it idles with a slow glow. The user picks one of three looks
