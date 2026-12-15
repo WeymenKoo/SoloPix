@@ -4,6 +4,8 @@ Wristband that hears live music through its own mic and lights 16 LEDs on the be
 
 <p align="center"><img src="docs/renders/board.jpg" alt="RevA board render" width="45%"> <img src="docs/renders/exploded_concept.jpg" alt="Exploded render" width="45%"></p>
 
+<p align="center"><sub>Rendered from the KiCad board files and the case CAD in <code>mechanical/</code>. Not AI-generated.</sub></p>
+
 | | RevA |
 |---|---|
 | MCU | ESP32-C3 module |
@@ -15,7 +17,7 @@ Wristband that hears live music through its own mic and lights 16 LEDs on the be
 
 ## Status
 
-Boards ordered Dec 2026, not tested. Firmware runs on a breadboard prototype. Case is a concept.
+Boards ordered Dec 2026; tested when they arrive. Firmware runs on a breadboard prototype. Case is a concept.
 
 <p align="center"><img src="docs/sim/sim_looks.gif" alt="Simulation of the three looks on the RevA LED layout" width="100%"></p>
 
