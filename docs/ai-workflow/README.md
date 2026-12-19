@@ -8,12 +8,8 @@ silkscreen art and the planning pictures, and wrote the firmware. Every "plan" p
 produced during the design in December 2026. Every "built" picture is rendered from the board files in this repo,
 and each caption says how.
 
-**Status of the board:** RevA was ordered on 12 Dec 2026 (4 assembled, 1 bare) and has not been powered yet
-[CHECK: arrived?]. Nothing on this page is a measurement of RevA. The firmware has been measured only on a
+**Status of the board:** RevA was ordered on 12 Dec 2026 (4 assembled, 1 bare) and has not arrived yet. Nothing on this page is a measurement of RevA. The firmware has been measured only on a
 breadboard prototype (ESP32-C3 dev kit, ICS-43434 mic, 5 × 5 LED grid); it has no RevA build target yet.
-
-Other boards' workflow pages: [Flight Controller SoM](https://github.com/WeymenKoo/AeroDesign-Flight-Controller-SoM/tree/main/docs/ai-workflow) ·
-DC load [CHECK: link] · FOC motor controller [CHECK: link]
 
 ## Summary
 
@@ -24,7 +20,7 @@ DC load [CHECK: link] · FOC motor controller [CHECK: link]
 | What the team did | No team. Solo project. |
 | How it saw the design | Only through files: the KiCad schematic and board files, KiCad 10 ERC/DRC reports from CI, Gerbers, datasheets. It parsed them with its own Python scripts. |
 | What it could not do | Open KiCad 10 or see the board as I saw it. It edited KiCad 7 files and checked them with its own geometry script, which was not DRC. It never powered anything. |
-| Time, RevA | Restart to "layout done": 15 h 43 min. Restart to order: 44 h 28 min. Measured, wall-clock, from chat timestamps (10 Dec 12:10 → 11 Dec 03:53 → 12 Dec 08:38 UTC). My hands-on hours were not logged [CHECK: est. range]. |
+| Time, RevA | Restart to "layout done": 15 h 43 min. Restart to order: 44 h 28 min. Measured, wall-clock, from chat timestamps (10 Dec 12:10 → 11 Dec 03:53 → 12 Dec 08:38 UTC). My hands-on time: est. 1–2 days, going back and forth on tweaks (not logged). |
 | Time, both boards | First KiCad file to order: 70 h 11 min, measured, wall-clock (9 Dec 10:27 → 12 Dec 08:38 UTC). |
 
 ## The workflow at a glance
@@ -158,7 +154,7 @@ work on this board:
 
 Plan against built. The built pictures are KiCad renders of
 [`SoloPix_RevA.kicad_pcb`](../../hardware/RevA/SoloPix_RevA.kicad_pcb), made by `Scripts/export_outputs.sh`
-(commit 61dc368, after the last board change at 8f2192d) [CHECK: identical to the ordered Gerbers].
+(commit 61dc368). The board file was last changed at 8f2192d, 21 minutes before the order was placed.
 
 | Plan | Built |
 |---|---|
@@ -213,7 +209,7 @@ KiCad renders saved through one session on 11 Dec 2026, each one a saved step:
 | ![Iso render](img/05_render_iso.png) | ![Cell, iso](img/05_iso_cell.png) |
 | Top, before the pixel art. | With the 500 mAh cell model and plug, to check stack height. |
 | ![Cell, alternative](img/05_iso_cell_alt.png) | ![Two RevA boards](../renders/two_boards.jpg) |
-| Same check with a different cell model. | Blender render; the board textures were built from the ordered Gerber package (commit 3d59da8) [CHECK: commit that zip]. |
+| Same check with a different cell model. | Blender render; the board textures were built from the ordered Gerber package (commit 3d59da8). |
 
 ### Plates from the board file (11 Dec, before the final changes)
 
@@ -277,7 +273,7 @@ Real examples from this board, in the order they happened.
 | Decoupling capacitors sharing ground vias | Weaker high-frequency return | Me |
 | TH1 placed 3.6 mm from the charger | Charging likely to pause on charger heat | The independent review |
 | Then advised moving TH1 10 mm away, though it already sat under the cell | Wrong fix; the problem was the shared ground pour | Me, asking what TH1 measures |
-| 0.09 mm pad-to-track gaps passed DRC because the rule file allowed 0.09 mm [CHECK: who set it] | Below JLCPCB's 0.10 mm | The independent review |
+| Its project rules file took JLCPCB's 0.09 mm track minimum as the clearance floor for all copper, pads included | Three 0.09 mm pad-to-track gaps passed DRC, below JLCPCB's 0.10 mm pad-to-track minimum; floor raised to 0.10 mm | The independent review |
 | "Antenna Area" footprint text printed in the Gerbers but hidden in KiCad's 3D view | Unwanted silkscreen | A render built from the Gerbers |
 
 The pattern: its arithmetic on files it could read was reliable, and its claims about how a layout looks or
@@ -298,5 +294,4 @@ looking, or by KiCad DRC.
 - Plan and preview pictures are the files Claude produced during the design, unmodified.
 - Built board views are KiCad renders from `hardware/RevA/Scripts/export_outputs.sh`. The schematic picture is a
   page of `hardware/RevA/Schematic/SoloPix_RevA.pdf`.
-- The ordered Gerber package is not in the repo yet [CHECK]. Once it is under `hardware/RevA/Manufacturing/`, the
-  built views can be checked against it.
+- The ordered Gerber package is not in this repo yet, so the built views come from the board file, not from Gerbers.
