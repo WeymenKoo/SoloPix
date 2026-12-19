@@ -6,4 +6,4 @@
 | `schematic_RevA-1.png` ... `-5.png` | the five schematic sheets, from `Schematic/SoloPix_RevA.pdf` (also written by `Scripts/export_outputs.sh`) |
 | `led_layout_RevA.png` | LED positions and data chain |
 
-More pictures of how the board came together: [`docs/gallery`](../../../docs/gallery/README.md).
+More pictures of how the board came together: [`docs/ai-workflow`](../../../docs/ai-workflow/README.md).

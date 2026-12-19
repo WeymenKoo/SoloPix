@@ -2,7 +2,7 @@
 
 | Path | What |
 |---|---|
-| [`gallery/`](gallery/README.md) | The design art book: how the RevA board came together, in pictures |
+| [`ai-workflow/`](ai-workflow/README.md) | How the board was designed with an AI assistant: plan pictures next to the built board, and its mistakes |
 | `renders/` | Product renders: the board, and concept renders of the case |
 | `sim/` | The software simulation shown in the top README ([how it is made](../firmware/tools/sim/page_demo)) |
 | `photos/` | Photos of the breadboard prototype |
