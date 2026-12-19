@@ -3281,6 +3281,18 @@
 		)
 		(uuid "2cdeafa1-be6d-5d89-98b6-c6e0f5c00de9")
 	)
+	(text "Test pads (bottom)"
+		(exclude_from_sim no)
+		(at 212.09 71.12 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "4a510aa1-892f-4840-8556-284f84e6d53d")
+	)
 	(text "Buttons: PWR (IO5) wakes the chip, MODE (IO9) changes the effect"
 		(exclude_from_sim no)
 		(at 336.55 213.36 0)
@@ -3410,6 +3422,27 @@
 		)
 		(uuid "cabc3eae-6472-5f96-bb30-9eb4869ce362")
 	)
+	(text_box "MISC NOTE:\nUART: 3V3/GND/RX/TX, 3.3 V adapter\nTX is LED data: hold LED_EN low\nReset: TP5 (EN) to GND\nDownload: TP8 (IO9) low, pulse EN"
+		(exclude_from_sim no)
+		(at 212.09 119.38 0)
+		(size 48.26 15.24)
+		(margins 1.1049 1.1049 1.1049 1.1049)
+		(stroke
+			(width 0.8)
+			(type solid)
+			(color 255 165 0 1)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "e923841a-f367-4ea3-970d-ccf2092407fb")
+	)
 	(junction
 		(at 107.95 99.06)
 		(diameter 0)
@@ -3467,6 +3500,16 @@
 			(type default)
 		)
 		(uuid "04f58a22-861e-555e-89f6-9a695c572b4f")
+	)
+	(wire
+		(pts
+			(xy 215.9 99.06) (xy 233.68 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0dcd8963-da03-4a67-b3b0-4d2ef7586c4c")
 	)
 	(wire
 		(pts
@@ -3530,6 +3573,16 @@
 	)
 	(wire
 		(pts
+			(xy 215.9 88.9) (xy 233.68 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4ca4db8d-5a55-4cec-9ae4-e373ca25106b")
+	)
+	(wire
+		(pts
 			(xy 295.91 99.06) (xy 308.61 99.06)
 		)
 		(stroke
@@ -3537,6 +3590,36 @@
 			(type default)
 		)
 		(uuid "5275d649-bcc0-5b70-b287-003375c1b60b")
+	)
+	(wire
+		(pts
+			(xy 215.9 93.98) (xy 233.68 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "60113ec9-efb4-4aae-b54d-9b13f6a5158a")
+	)
+	(wire
+		(pts
+			(xy 215.9 104.14) (xy 233.68 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "61a9661f-1ded-489e-a1cb-00c2a75535b4")
+	)
+	(wire
+		(pts
+			(xy 215.9 81.28) (xy 233.68 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "666ab095-6564-4d52-9be9-8b7efc26b24e")
 	)
 	(wire
 		(pts
@@ -3587,6 +3670,16 @@
 			(type default)
 		)
 		(uuid "844115bc-c900-55ba-b9bd-be0a8513affd")
+	)
+	(wire
+		(pts
+			(xy 215.9 111.76) (xy 233.68 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "870ba662-651b-45b3-ab0d-f6150bb48f19")
 	)
 	(wire
 		(pts
@@ -3710,23 +3803,13 @@
 	)
 	(wire
 		(pts
-			(xy 215.9 81.28) (xy 233.68 81.28)
+			(xy 110.49 142.24) (xy 133.35 142.24)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "666ab095-6564-4d52-9be9-8b7efc26b24e")
-	)
-	(wire
-		(pts
-			(xy 215.9 88.9) (xy 233.68 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4ca4db8d-5a55-4cec-9ae4-e373ca25106b")
+		(uuid "ffa03962-c44c-4932-8f7c-af0af73e056b")
 	)
 	(label "EN"
 		(at 215.9 88.9 0)
@@ -3737,119 +3820,6 @@
 			(justify left bottom)
 		)
 		(uuid "102d3912-f047-4664-8635-2e716f7e54f5")
-	)
-	(wire
-		(pts
-			(xy 215.9 93.98) (xy 233.68 93.98)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "60113ec9-efb4-4aae-b54d-9b13f6a5158a")
-	)
-	(label "nMODE_BTN"
-		(at 215.9 93.98 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "50cd8810-f711-4342-8c02-d64375fcd1f2")
-	)
-	(wire
-		(pts
-			(xy 215.9 99.06) (xy 233.68 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0dcd8963-da03-4a67-b3b0-4d2ef7586c4c")
-	)
-	(label "UART_RX"
-		(at 215.9 99.06 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "77b1e17f-8af0-41cb-ab8e-d1aab543d726")
-	)
-	(wire
-		(pts
-			(xy 215.9 104.14) (xy 233.68 104.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "61a9661f-1ded-489e-a1cb-00c2a75535b4")
-	)
-	(label "LED_DATA"
-		(at 215.9 104.14 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "ac011203-2b67-432e-8207-9ac9b044f2ae")
-	)
-	(wire
-		(pts
-			(xy 215.9 111.76) (xy 233.68 111.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "870ba662-651b-45b3-ab0d-f6150bb48f19")
-	)
-	(wire
-		(pts
-			(xy 110.49 142.24) (xy 133.35 142.24)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ffa03962-c44c-4932-8f7c-af0af73e056b")
-	)
-	(text "Test pads (bottom)"
-		(exclude_from_sim no)
-		(at 212.09 71.12 0)
-		(effects
-			(font
-				(size 1.905 1.905)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-		(uuid "4a510aa1-892f-4840-8556-284f84e6d53d")
-	)
-	(text_box "MISC NOTE:\nUART: 3V3/GND/RX/TX, 3.3 V adapter\nTX is LED data: hold LED_EN low\nReset: TP5 (EN) to GND\nDownload: TP8 (IO9) low, pulse EN"
-		(exclude_from_sim no)
-		(at 212.09 119.38 0)
-		(size 48.26 15.24)
-		(margins 1.1049 1.1049 1.1049 1.1049)
-		(stroke
-			(width 0.8)
-			(type solid)
-			(color 255 165 0 1)
-		)
-		(fill
-			(type none)
-		)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "e923841a-f367-4ea3-970d-ccf2092407fb")
 	)
 	(label "nPWR_BTN"
 		(at 295.91 99.06 0)
@@ -3882,6 +3852,26 @@
 		(uuid "48e9f168-fe12-5bb4-b27c-225f3f53e9eb")
 	)
 	(label "nMODE_BTN"
+		(at 215.9 93.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "50cd8810-f711-4342-8c02-d64375fcd1f2")
+	)
+	(label "UART_RX"
+		(at 215.9 99.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "77b1e17f-8af0-41cb-ab8e-d1aab543d726")
+	)
+	(label "nMODE_BTN"
 		(at 346.71 99.06 0)
 		(effects
 			(font
@@ -3900,6 +3890,16 @@
 			(justify right bottom)
 		)
 		(uuid "9e9d98fc-864d-462d-b4b4-9cbaef0f1d79")
+	)
+	(label "LED_DATA"
+		(at 215.9 104.14 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ac011203-2b67-432e-8207-9ac9b044f2ae")
 	)
 	(label "STRAP_IO2"
 		(at 119.38 134.62 0)
