@@ -154,7 +154,9 @@ work on this board:
 
 Plan against built. The built pictures are KiCad renders of
 [`SoloPix_RevA.kicad_pcb`](../../hardware/RevA/SoloPix_RevA.kicad_pcb), made by `Scripts/export_outputs.sh`
-(commit 61dc368). The board file was last changed at 8f2192d, 21 minutes before the order was placed.
+(commit 61dc368) from the board at 8f2192d, the version the fab package was exported from. The ordered Gerbers
+are in [`Manufacturing/Fabrication/SoloPix_RevA_GERBERS.zip`](../../hardware/RevA/Manufacturing/Fabrication/SoloPix_RevA_GERBERS.zip).
+A later edit to the board file (8d207c8, 13 Dec) changed silkscreen and mask only and is not on the ordered boards.
 
 | Plan | Built |
 |---|---|
@@ -294,4 +296,6 @@ looking, or by KiCad DRC.
 - Plan and preview pictures are the files Claude produced during the design, unmodified.
 - Built board views are KiCad renders from `hardware/RevA/Scripts/export_outputs.sh`. The schematic picture is a
   page of `hardware/RevA/Schematic/SoloPix_RevA.pdf`.
-- The ordered Gerber package is not in this repo yet, so the built views come from the board file, not from Gerbers.
+- The ordered fab package (Gerbers, drill, JLCPCB BOM and positions, exported 12 Dec from 8f2192d) is in
+  [`hardware/RevA/Manufacturing/`](../../hardware/RevA/Manufacturing). Its solder-mask layers match the board at
+  8f2192d exactly, so the built renders can be checked against it.
