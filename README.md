@@ -25,9 +25,9 @@ Simulation, not a recording: firmware code on a PC, drawn at the 16 RevA LED pos
 
 ## How AI was used
 
-I designed this board with Claude as my planning and automation layer: it drafted the schematic from my part and
-topology choices, ran placement and routing stages that I approved, and wrote the firmware. I made the decisions,
-placed the power section, finished the routing and signed off on every DRC. The plans, the built board, and the
+I set the requirements, architecture, parts and limits, and signed off every result. Claude (Anthropic) drafted the schematic from my
+part and topology choices, ran placement and routing stages, and wrote the firmware, and I reviewed them. I placed
+the power section, finished the routing and signed off on every DRC. The plans, the built board, and the
 mistakes it made (and what caught them) are in [`docs/ai-workflow`](docs/ai-workflow/README.md).
 
 <p align="center"><img src="docs/ai-workflow/img/03_step2_blocks.png" alt="Placement plan: power blocks laid out off the board, inputs and outputs marked" width="70%"></p>
