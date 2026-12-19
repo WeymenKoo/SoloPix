@@ -2,7 +2,7 @@
 
 This page records how I used Claude (Anthropic's AI assistant) on the SoloPix RevA wristband: what it did, where
 it was wrong, and how each of its outputs was checked. I owned the engineering: the requirements, the parts, the
-topology, the limits, every decision on what to build and every sign-off. Claude was my planning and automation
+topology, the limits and every sign-off. Claude was my planning and automation
 layer: it drafted the schematics from my decisions, ran placement and routing scripts under rules I set, drew the
 silkscreen art and the planning pictures, and wrote the firmware. Every "plan" picture below is a file Claude
 produced during the design in December 2026. Every "built" picture is rendered from the board files in this repo,
