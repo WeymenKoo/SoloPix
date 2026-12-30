@@ -2,8 +2,18 @@
 
 Wristband that hears live music through its own mic and lights 16 LEDs on the beat. ESP32-C3, KiCad 10, 4 layers, 35 × 44 mm.
 
-<p align="center"><img src="docs/photos/revA_led_side.jpg" alt="Photo of an assembled RevA board, LED side: 16 LEDs joined by a drawn line, SOLOPIX lettering, USB-C underneath" width="45%"> <img src="docs/photos/revA_component_side.jpg" alt="Photo of an assembled RevA board, component side: ESP32-C3 module, microphone, buttons, cell connector and USB-C" width="45%"></p>
-
+<table>
+  <tr>
+    <td width="33%" align="center"><img src="docs/gallery/leds.jpg" alt="Assembled RevA board, LED side up: 16 LEDs joined by a drawn line"><br><sub>RevA, LED side</sub></td>
+    <td width="33%" align="center"><img src="docs/gallery/parts.jpg" alt="Assembled RevA board: ESP32-C3 module, microphone, buttons, cell connector and USB-C"><br><sub>RevA, component side</sub></td>
+    <td width="33%" align="center"><img src="docs/gallery/pair.jpg" alt="Two assembled RevA boards on a dark table"><br><sub>Both sides</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><img src="docs/gallery/case-lit.jpg" alt="Render of the case lit on its strap"><br><sub>Case concept, lit (render)</sub></td>
+    <td width="33%" align="center"><img src="docs/gallery/case-open.jpg" alt="Render of the case with the lid lifted"><br><sub>Lid off (render)</sub></td>
+    <td width="33%" align="center"><img src="docs/gallery/breadboard.jpg" alt="ESP32-C3 dev kit, microphone and LED grid on a breadboard"><br><sub>Breadboard prototype</sub></td>
+  </tr>
+</table>
 <p align="center"><sub>Photos of the assembled RevA boards, December 2026.</sub></p>
 
 | | RevA |
