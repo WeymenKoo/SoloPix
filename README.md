@@ -27,7 +27,7 @@ Wristband that hears live music through its own mic and lights 16 LEDs on the be
 
 ## Status
 
-Assembled RevA boards arrived Dec 2026; bring-up is next and no RevA test results are published yet. Firmware runs on a breadboard prototype. Case is a concept.
+Assembled RevA boards arrived Dec 2026 and are in bring-up; no RevA test results are published yet. Firmware runs on a breadboard prototype. Case is a concept.
 
 <p align="center"><img src="docs/renders/exploded_concept.jpg" alt="Exploded render of the case concept: lid, board, cell, case and strap" width="45%"></p>
 
