@@ -2,9 +2,9 @@
 
 Wristband that hears live music through its own mic and lights 16 LEDs on the beat. ESP32-C3, KiCad 10, 4 layers, 35 × 44 mm.
 
-<p align="center"><img src="docs/renders/board.jpg" alt="RevA board render" width="45%"> <img src="docs/renders/exploded_concept.jpg" alt="Exploded render" width="45%"></p>
+<p align="center"><img src="docs/photos/revA_led_side.jpg" alt="Photo of an assembled RevA board, LED side: 16 LEDs joined by a drawn line, SOLOPIX lettering, USB-C underneath" width="45%"> <img src="docs/photos/revA_component_side.jpg" alt="Photo of an assembled RevA board, component side: ESP32-C3 module, microphone, buttons, cell connector and USB-C" width="45%"></p>
 
-<p align="center"><sub>Rendered from the KiCad board files and the case CAD in <code>mechanical/</code>. Not AI-generated.</sub></p>
+<p align="center"><sub>Photos of the assembled RevA boards, December 2026.</sub></p>
 
 | | RevA |
 |---|---|
@@ -17,7 +17,11 @@ Wristband that hears live music through its own mic and lights 16 LEDs on the be
 
 ## Status
 
-Boards ordered Dec 2026; tested when they arrive. Firmware runs on a breadboard prototype. Case is a concept.
+Assembled RevA boards arrived Dec 2026; bring-up is next and no RevA test results are published yet. Firmware runs on a breadboard prototype. Case is a concept.
+
+<p align="center"><img src="docs/renders/exploded_concept.jpg" alt="Exploded render of the case concept: lid, board, cell, case and strap" width="45%"></p>
+
+<p align="center"><sub>Case concept, rendered from the KiCad board files and the case CAD in <code>mechanical/</code>. Not AI-generated.</sub></p>
 
 <p align="center"><img src="docs/sim/sim_looks.gif" alt="Simulation of the three looks on the RevA LED layout" width="100%"></p>
 

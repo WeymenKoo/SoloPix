@@ -8,7 +8,7 @@ silkscreen art and the planning pictures, and wrote the firmware. Every "plan" p
 produced during the design in December 2026. Every "built" picture is rendered from the board files in this repo,
 and each caption says how.
 
-**Status of the board:** RevA was ordered on 12 Dec 2026 (4 assembled, 1 bare) and has not arrived yet. Nothing on this page is a measurement of RevA. The firmware has been measured only on a
+**Status of the board:** RevA was ordered on 12 Dec 2026 (4 assembled, 1 bare) and arrived the same month ([photo](../photos/revA_pair.jpg)). Bring-up is next. Nothing on this page is a measurement of RevA. The firmware has been measured only on a
 breadboard prototype (ESP32-C3 dev kit, ICS-43434 mic, 5 × 5 LED grid); it has no RevA build target yet.
 
 ## Summary

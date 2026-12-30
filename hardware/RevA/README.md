@@ -4,10 +4,14 @@ A sound-reactive LED wristband board: an ESP32-C3 module listens through one I2S
 from a 1S LiPo cell charged over USB-C. Kept deliberately simple: no IMU, colour sensor or I2C bus. Kept for safety:
 resettable fuse, cell thermistor, reverse-polarity P-FET.
 
+![Photo of two assembled RevA boards from above, LED side and component side](../../docs/photos/revA_pair_top.jpg)
+
+The same two sides as KiCad renders:
+
 ![Top](Images/render_RevA_top.png) ![Bottom](Images/render_RevA_bottom.png)
 
-> **Status: designed, not built.** Placed and routed by hand in KiCad 10. ERC and DRC (with schematic parity) pass with
-> 0 violations (kicad-cli 10, 2026-12-11). No boards have been ordered and the design has not been signed off for fabrication.
+> **Status: assembled, bring-up next.** Ordered 12 December 2026, arrived the same month; no RevA test results are published yet. Placed and routed by hand in KiCad 10. ERC and DRC (with schematic parity) pass with
+> 0 violations (kicad-cli 10, 2026-12-11).
 > Designed by Weymen Koo: schematic, placement and routing.
 
 ## Schematic
