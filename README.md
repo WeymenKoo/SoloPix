@@ -27,15 +27,15 @@ Wristband that hears live music through its own mic and lights 16 LEDs on the be
 
 ## Status
 
-Assembled RevA boards arrived Dec 2026 and are in bring-up; no RevA test results are published yet. Firmware runs on a breadboard prototype. Case is a concept.
+Four assembled RevA boards are flashed and run the firmware from USB, with all LEDs working (Dec 2026). Tests with music, on battery and in deep sleep are still to do. Case is a concept.
 
 <p align="center"><img src="docs/renders/exploded_concept.jpg" alt="Exploded render of the case concept: lid, board, cell, case and strap" width="45%"></p>
 
 <p align="center"><sub>Case concept, rendered from the KiCad board files and the case CAD in <code>mechanical/</code>. Not AI-generated.</sub></p>
 
-<p align="center"><img src="docs/sim/sim_looks.gif" alt="Simulation of the three looks on the RevA LED layout" width="100%"></p>
+<p align="center"><img src="docs/sim/sim_looks.gif" alt="Simulation of three of the four looks on the RevA LED layout" width="100%"></p>
 
-Simulation, not a recording: firmware code on a PC, drawn at the 16 RevA LED positions.
+Simulation, not a recording: firmware code on a PC, drawn at the 16 RevA LED positions. Shows three of the four looks; the club look is newer.
 
 ## How AI was used
 

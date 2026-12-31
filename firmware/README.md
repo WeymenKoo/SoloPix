@@ -18,7 +18,7 @@ flowchart LR
     BATT["Battery monitor"] --> SAFE
 ```
 
-> **Status.** Ported to the RevA board and running on the first one (2026-12-29) from USB, with no cell yet.
+> **Status.** Running on all four assembled RevA boards from USB (2026-12-30), with no cell yet. All LEDs work.
 > Tests with music on the board, on battery and in deep sleep are still to do. To load a board, see
 > [Flashing a RevA board](#flashing-a-reva-board).
 
