@@ -1,5 +1,5 @@
 // Board definitions: everything that changes between the breadboard and a PCB lives here.
-// Pick one with a build flag (platformio.ini):  -DBOARD_BREADBOARD  or  -DBOARD_PCB_V4
+// Pick one with a build flag (platformio.ini):  -DBOARD_REVA, -DBOARD_BREADBOARD or -DBOARD_PCB_V4
 //
 // Porting to a new PCB = copy a block, edit the pins and LED numbers. No other file
 // needs to change. A pin set to -1 means "not fitted" and its feature compiles out.
@@ -13,10 +13,51 @@
 //   - GPIO18/19 are USB D-/D+. GPIO12-17 are the module's flash.
 #pragma once
 #include <stdint.h>
+#include "LayoutRevA.h"
 
 namespace board {
 
-#if defined(BOARD_PCB_V4)
+#if defined(BOARD_REVA)
+// ---------------------------------------------------------------------------------
+// SoloPix RevA. Pins: hardware/RevA/Docs/PIN_MAP_RevA.md. Brought up 2026-12-29.
+// Mic and LEDs only: no IMU, and the radio is never started.
+// ---------------------------------------------------------------------------------
+constexpr char kName[] = "revA";
+
+constexpr int kPinLeds = 21;          // through R18 (1k)
+constexpr int kPinLedEnable = 1;      // high = LED rail on, R5 pulls it down
+constexpr int kLedW = kRevALeds, kLedH = 1;  // one chain; positions come from kRevAXY
+constexpr bool kLedSerpentine = false;
+constexpr float kLedMaPerChannel = 12.0f;  // WS2812B-2020-V6 datasheet p.1
+constexpr float kLedIdleMa = 0.6f;         // same datasheet p.3, maximum
+// The charger is the only supply on USB without a cell: K_ISET 490 (min) / 2.55k = 192 mA (BQ21040
+// datasheet). The firmware cannot tell a missing cell reliably, so one budget covers every case.
+constexpr float kLedBudgetMa = 100.0f;
+constexpr float kChargerMinMa = 192.0f, kBoardMaxMa = 60.0f;  // 60 = allowance for ESP32 (no radio) + mic, not measured
+static_assert(kLedBudgetMa + kBoardMaxMa <= kChargerMinMa, "LED budget too high to run from USB without a cell");
+
+constexpr int kPinMicBclk = 8, kPinMicWs = 6, kPinMicDout = 7;
+constexpr int kMicSlot = 0;
+
+constexpr int kPinSda = -1, kPinScl = -1;  // no IMU
+constexpr int kPinImuInt = -1;
+constexpr int kImuIntOutput = 2;
+constexpr int kImuQuarterTurns = 0;
+
+constexpr int kPinBtnMode = 9;            // also the download-mode strap: held at plug-in = USB download. Cannot wake the chip
+constexpr int kPinBtnPower = 5;           // the only wake source
+
+constexpr int kPinVbat = 0;
+constexpr float kVbatDivider = 2.0f;      // R10 / R11, 1M / 1M
+constexpr int kPinChgStat = 10;           // low = charging
+
+constexpr int kPinStatusRgb = -1;
+constexpr int kPinStatusLed = -1;
+
+constexpr bool kWaitForSerial = false;
+constexpr bool kStatsDefault = false;     // serial 's' turns the stats on
+
+#elif defined(BOARD_PCB_V4)
 // ---------------------------------------------------------------------------------
 // Wristband PCB (proposed pin map - edit to match the schematic, see README.md section 3.3)
 // ---------------------------------------------------------------------------------
@@ -104,12 +145,18 @@ constexpr bool kStatsDefault = true;
 #endif
 
 constexpr int kNumLeds = kLedW * kLedH;
+constexpr bool kHasImu = kPinSda >= 0;
 
 // Brightness steps (fraction of full PWM). These LEDs are far brighter than a dark venue
 // needs: 8 % already reads clearly under a desk lamp. The current limiter applies on top.
 constexpr float kBrightness[] = {0.03f, 0.08f, 0.20f};
 constexpr int kNumBrightness = sizeof(kBrightness) / sizeof(kBrightness[0]);
 constexpr int kDefaultBrightness = 1;
+#if defined(BOARD_REVA)
+constexpr int kDefaultLook = 3;  // Show::kClub; used until a look has been chosen and saved
+#else
+constexpr int kDefaultLook = 0;  // Show::kRipple
+#endif
 // At these levels the LEDs' 8-bit PWM only has a handful of steps, so fades would look
 // stepped. Each pixel is alternated between neighbouring PWM values over 2^bits frames
 // (125 frames/s) to fill in the steps in between. 0 = off, 1 = half steps, 2 = quarter steps.
@@ -123,9 +170,10 @@ constexpr int kStatusDefault = 1;
 
 // Shake-to-wake: while off, the IMU's accelerometer keeps watch (wake-on-motion); when it
 // trips, the firmware looks for a deliberate shake (4 swings in ~1 s) before switching on.
-constexpr bool kShakeToWake = true;
+constexpr bool kShakeToWake = kHasImu;
 constexpr uint32_t kShakePollMs = 500;    // only without an interrupt pin: how often to ask the IMU
-// Switch off by itself after this long lying still in a quiet room (0 = never). Skipped
+// Switch off by itself after this long lying still in a quiet room (0 = never). Without an IMU,
+// after this long with no music and a quiet room. Skipped
 // while a computer is connected over USB.
 constexpr int kAutoOffMinutes = 15;
 constexpr float kAutoOffQuietDb = -55.0f; // "quiet" = below this level, dBFS (about 65 dB SPL)
@@ -139,16 +187,18 @@ constexpr bool wakeCapable(int pin) { return pin >= 0 && pin <= 5; }
 constexpr bool strapping(int pin) { return pin == 2 || pin == 8 || pin == 9; }
 
 // Pins that bring the device back from power-off (deep sleep). All are "wake on low".
-constexpr uint64_t kButtonMask = (1ULL << kPinBtnMode) | (kPinBtnPower >= 0 ? 1ULL << (kPinBtnPower & 63) : 0ULL);
+constexpr uint64_t wakeBit(int pin) { return wakeCapable(pin) ? 1ULL << (pin & 63) : 0ULL; }
+constexpr uint64_t kButtonMask = wakeBit(kPinBtnMode) | wakeBit(kPinBtnPower);
 constexpr uint64_t kImuIntMask = kPinImuInt >= 0 ? 1ULL << (kPinImuInt & 63) : 0ULL;
 
 static_assert(kNumLeds <= 144, "raise Show::kMax for a bigger matrix");
-static_assert(wakeCapable(kPinBtnMode), "mode button must be on GPIO0-5 to wake from deep sleep");
+static_assert(kButtonMask != 0, "at least one button must be on GPIO0-5, or the band cannot be switched on again");
 static_assert(kPinBtnPower < 0 || wakeCapable(kPinBtnPower), "power button must be on GPIO0-5 to wake from deep sleep");
 static_assert(kPinImuInt < 0 || wakeCapable(kPinImuInt), "IMU interrupt must be on GPIO0-5 to wake from deep sleep");
 static_assert(kImuIntOutput == 1 || kImuIntOutput == 2, "kImuIntOutput is 1 or 2");
 static_assert(kPinVbat < 0 || kPinVbat <= 4, "battery sense must be on an ADC1 pin (GPIO0-4)");
-static_assert(!strapping(kPinBtnMode) && !strapping(kPinBtnPower), "a held button on a strapping pin stops the chip booting");
+// GPIO9 is allowed for MODE: held at reset it selects USB download mode, which RevA uses on purpose.
+static_assert((!strapping(kPinBtnMode) || kPinBtnMode == 9) && !strapping(kPinBtnPower), "a held button on a strapping pin stops the chip booting");
 static_assert(!strapping(kPinLedEnable) && !strapping(kPinMicDout) && !strapping(kPinImuInt) && !strapping(kPinChgStat),
               "this signal can be low at reset; keep it off GPIO2/8/9");
 static_assert(kPinStatusLed < 0 || !strapping(kPinStatusLed), "a plain LED loads the pin at reset; keep it off GPIO2/8/9");

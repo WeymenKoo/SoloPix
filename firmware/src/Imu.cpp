@@ -83,7 +83,7 @@ bool writeMreg1(uint8_t reg, uint8_t v) {
 
 // Returns its error count; an SDA line that the IMU is still holding low is released first.
 void busInit(int *sclIdle = nullptr, int *sdaIdle = nullptr, int *sdaAfter = nullptr) {
-  if (gBusUp) return;
+  if (gBusUp || !board::kHasImu) return;  // no IMU: every caller sees "bus not up"
   // Bus recovery: the IMU isn't reset with the ESP, so a transfer cut off by a reset can
   // leave it holding SDA low. Clock SCL until it lets go, then send a STOP.
   pinMode(kSda, INPUT_PULLUP);

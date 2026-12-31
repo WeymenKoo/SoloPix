@@ -1,6 +1,6 @@
 # Firmware CI: on every push and pull request that touches firmware/.
 #   host-tests   the simulator gates (firmware/tools/sim: make check). A failed gate fails the run.
-#   build        both firmware targets with PlatformIO, RAM / flash use in the job summary.
+#   build        every firmware target with PlatformIO, RAM / flash use in the job summary.
 # Nothing here flashes a board: flashing stays a manual step at the bench.
 name: firmware
 
@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [breadboard, pcb_v4]
+        env: [revA, revA_bringup, breadboard, pcb_v4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

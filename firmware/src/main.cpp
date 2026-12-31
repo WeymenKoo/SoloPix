@@ -4,6 +4,7 @@
 //   One-button boards (breadboard):  short = next look, double-click = penlight colour,
 //                                    long (0.6-2 s) = brightness, hold 2 s = off
 //   Two-button boards (PCB):         MODE short = next look, MODE double or long = penlight colour
+//                                    (club look: MODE double = next palette, MODE long = shift by half a beat, if it flashes on the off-beat)
 //                                    PWR short = brightness, PWR hold 1.5 s = off
 //   Switching on again: shake it (4 swings in about a second), or press a button for ~0.3 s.
 //   It also switches itself off after lying still in a quiet room for board::kAutoOffMinutes.
@@ -71,8 +72,8 @@ static void loadSettings() {
   settingsOpen = prefs.begin("glow", false);
   // Key "bri2": the brightness steps changed on 2026-12-09, so an index saved before then is not reused.
   brightIdx = prefs.getUChar("bri2", board::kDefaultBrightness) % board::kNumBrightness;
-  show.setMode(prefs.getUChar("mode", 0));
-  show.setColour(prefs.getUChar("col", 0));
+  show.setMode(prefs.getUChar("mode", board::kDefaultLook));
+  show.setColour(prefs.getUChar("col", Show::kShuffle));
   statusMode = prefs.getUChar("sled", board::kStatusDefault) % kNumStatusModes;
   show.setVariety(prefs.getUChar("var", 1) != 0);
   savedVariety = show.variety();
@@ -132,13 +133,29 @@ static bool readHop(uint32_t *waitedUs = nullptr) {
 
 static float lastLedMa = 0;
 
-static void ledRail(bool on) {
+// Starts the LED driver (once) and switches the LED rail on, dark.
+// WS2812B-2020s can power up lit: on the first RevA board (2026-12-29) all 16 flashed white and the
+// surge reset the board on USB. So the rail ramps up slowly while black frames are being sent.
+static void ledsOn() {
+  static bool driverUp = false;
+  if (!driverUp) driverUp = grid.begin(board::kPinLeds, kNumLeds);  // its buffer starts out black
   if (board::kPinLedEnable < 0) return;
+  const int kCh = 4, kBits = 8;  // LEDC channel; duty 0..256
   gpio_deep_sleep_hold_dis();
   gpio_hold_dis((gpio_num_t)board::kPinLedEnable);
+  if (!driverUp) return;  // without the driver the LEDs could not be kept dark: leave the rail off
+  ledcSetup(kCh, 20000, kBits);
+  ledcWrite(kCh, 0);
+  ledcAttachPin(board::kPinLedEnable, kCh);
+  for (int d = 0; d <= 256; d += 4) {  // ~65 ms; the rail switch's gate RC averages the PWM
+    ledcWrite(kCh, d);
+    grid.show();
+    delayMicroseconds(1000);  // 16 LEDs take ~0.5 ms, then > 280 us low latches the frame
+  }
+  // Back to a plain output, so powerOff() can switch it with digitalWrite and hold it through sleep.
+  ledcDetachPin(board::kPinLedEnable);
   pinMode(board::kPinLedEnable, OUTPUT);
-  digitalWrite(board::kPinLedEnable, on);
-  if (on) delay(5);  // let the rail come up before the first data
+  digitalWrite(board::kPinLedEnable, HIGH);
 }
 
 // ---- onboard status LEDs (compile out on boards without them)
@@ -299,7 +316,8 @@ static void powerOff(const char *why) {
     // A computer is attached: stay awake with everything dark so the serial port survives.
     // The IMU keeps running and the main loop watches it for a shake.
     standby = true;
-    Serial.printf("standby: %s (USB host attached, so not deep sleep). Shake or press to wake.\n", why);
+    Serial.printf("standby: %s (USB host attached, so not deep sleep). %s to wake.\n", why,
+                  board::kShakeToWake ? "Shake or press" : "Press");
     return;
   }
 
@@ -324,7 +342,7 @@ static void powerOff(const char *why) {
 
 static void wakeFromStandby(const char *why) {
   standby = false;
-  ledRail(true);
+  ledsOn();
   i2sStart();
   show.setMode(show.mode());  // the mode-change blip doubles as "I'm on"
   Serial.printf("wake: %s\n", why);
@@ -394,8 +412,18 @@ static void nextBrightness() {
   Serial.printf("brightness %.0f%%\n", board::kBrightness[brightIdx] * 100);
 }
 static void nextColour() {
+  if (show.mode() == Show::kClub) {  // club is always a three-colour palette: skip to the next one
+    show.nextPalette();
+    Serial.println("next palette");
+    return;
+  }
   show.setColour(show.colour() + 1);
-  Serial.printf("penlight colour %d\n", show.colour());
+  Serial.printf("penlight colour %d%s\n", show.colour(), show.colour() == Show::kShuffle ? " (shuffling palettes)" : "");
+}
+
+static void nudgeBeat() {
+  detector.nudgeHalfBeat();
+  Serial.println("beat moved by half a beat");
 }
 
 static void pollButtons() {
@@ -409,7 +437,10 @@ static void pollButtons() {
   switch (m) {
     case Button::kShort: nextMode(); break;
     case Button::kDouble: nextColour(); break;
-    case Button::kLong: twoButtons ? nextColour() : nextBrightness(); break;
+    case Button::kLong:
+      if (show.mode() == Show::kClub) nudgeBeat();
+      else twoButtons ? nextColour() : nextBrightness();
+      break;
     case Button::kHold: if (!twoButtons) powerOff("button"); break;
     default: break;
   }
@@ -457,7 +488,7 @@ static void printInfo() {
                 board::kPinMicWs, board::kPinMicDout, board::kPinSda, board::kPinScl, board::kPinImuInt);
   Serial.printf("mode %s  brightness %.0f%%  colour %d  battery %d mV%s  usb host %s  imu %s\n", Show::modeName(show.mode()),
                 board::kBrightness[brightIdx] * 100, show.colour(), battMv, charging() ? " (charging)" : "",
-                usbHost() ? "yes" : "no", imu.ok() ? "ok" : "NOT FOUND");
+                usbHost() ? "yes" : "no", !board::kHasImu ? "none" : imu.ok() ? "ok" : "NOT FOUND");
 }
 
 static void pollSerial() {
@@ -475,6 +506,7 @@ static void pollSerial() {
       case 'm': nextMode(); break;
       case 'b': nextBrightness(); break;
       case 'c': nextColour(); break;
+      case 'h': nudgeBeat(); break;
       case 'i': printInfo(); break;
       case 'l': nextStatusMode(); break;
       case 'v':
@@ -488,7 +520,7 @@ static void pollSerial() {
         break;
       case 'z': powerOff("serial"); break;
       case '?':
-        Serial.println("s stats  d debug view  m next look  b brightness  c penlight colour  l onboard LEDs  v variety  t IMU test  i info  r record 30 s  z off/on");
+        Serial.println("s stats  d debug view  m next look  b brightness  c penlight colour  h shift half a beat  l onboard LEDs  v variety  t IMU test  i info  r record 30 s  z off/on");
         break;
       default: break;
     }
@@ -532,12 +564,13 @@ void setup() {
   Serial.begin(115200);
   if (board::kPinChgStat >= 0) pinMode(board::kPinChgStat, INPUT_PULLUP);
 
-  ledRail(true);
-  grid.begin(board::kPinLeds, kNumLeds);
+  ledsOn();
   if (board::kPinStatusRgb >= 0) statusRgb.begin(board::kPinStatusRgb, 1, 1);  // also clears a colour left over from before a reset
   if (board::kPinStatusLed >= 0) pinMode(board::kPinStatusLed, OUTPUT);
 
   // Flat battery: three red blinks, then off again (unless it's on the charger).
+  // The 1M / 1M divider with 100 nF needs ~250 ms to settle after power arrives; sooner reads low.
+  while (board::kPinVbat >= 0 && millis() < 400) delay(5);
   int mv = readBattMvRaw();
   if (battPresent(mv)) battMv = mv;
   if (battPresent(mv) && mv < board::kBattResumeMv && !charging()) {
@@ -549,7 +582,13 @@ void setup() {
   }
 
   static PixelPos layout[kNumLeds];
-  for (int i = 0; i < kNumLeds; i++) layout[i] = {(float)(i % board::kLedW), (float)(i / board::kLedW)};
+  for (int i = 0; i < kNumLeds; i++) {
+#if defined(BOARD_REVA)
+    layout[i] = {kRevAXY[i][0], kRevAXY[i][1]};
+#else
+    layout[i] = {(float)(i % board::kLedW), (float)(i / board::kLedW)};
+#endif
+  }
   show.begin(layout, kNumLeds, board::kLedW, board::kLedH);
   show.seed(esp_random());  // each band makes its own choices
   loadSettings();
@@ -561,7 +600,7 @@ void setup() {
   bool imuOk = imu.begin();
   imu.startTask();
   if (board::kWaitForSerial) delay(1500);  // let USB serial attach so this is visible
-  Serial.printf("IMU %s (WHO_AM_I=0x%02X), SCL idle level %d\n", imuOk ? "ok" : "NOT FOUND", imu.whoAmI(), imu.sclIdle_);
+  if (board::kHasImu) Serial.printf("IMU %s (WHO_AM_I=0x%02X), SCL idle level %d\n", imuOk ? "ok" : "NOT FOUND", imu.whoAmI(), imu.sclIdle_);
   if (imuOk && board::kWaitForSerial) printImuSelfTest();  // dev builds only: it takes 0.3 s
   printInfo();
   enableLoopWDT();  // a hung loop resets the chip instead of freezing the lights
@@ -656,10 +695,11 @@ void loop() {
       if (battMv > board::kBattLowMv + 150 || charging()) battLow = false;
       if (cutSecs >= 5 && !charging()) powerOff("battery empty");
     }
-    // Forgotten on a table: still and quiet for long enough -> off. Needs a working IMU to
-    // know it's still (and to be shaken awake again); never while a computer is attached.
+    // Forgotten on a table: still and quiet for long enough -> off. Without an IMU, "no music" stands
+    // in for "still" and PWR switches it back on. Never while a computer is attached.
     static int idleSecs = 0;
-    bool idle = motion.healthy && motion.energy < 0.05f && f.levelDb < board::kAutoOffQuietDb && !usbHost();
+    const bool still = board::kHasImu ? motion.healthy && motion.energy < 0.05f : !show.listening();
+    bool idle = still && f.levelDb < board::kAutoOffQuietDb && !usbHost();
     idleSecs = idle ? idleSecs + 1 : 0;
     if (board::kAutoOffMinutes > 0 && idleSecs >= board::kAutoOffMinutes * 60) {
       idleSecs = 0;
@@ -708,7 +748,7 @@ void loop() {
       Serial.printf("   max us: spectrum %lu  flux+onsets %lu  tempo %lu  cumscore %lu  predict %lu\n",
                     (unsigned long)beat::gProf[0], (unsigned long)beat::gProf[1], (unsigned long)beat::gProf[2],
                     (unsigned long)beat::gProf[3], (unsigned long)beat::gProf[4]);
-      Serial.printf("   imu: accel %+.2f %+.2f %+.2f g (|a| %.2f)  gyro %+6.0f %+6.0f %+6.0f dps  energy %.2f  flicks %lu  i2c ok/err %lu/%lu  re-inits %lu  %s\n",
+      if (board::kHasImu) Serial.printf("   imu: accel %+.2f %+.2f %+.2f g (|a| %.2f)  gyro %+6.0f %+6.0f %+6.0f dps  energy %.2f  flicks %lu  i2c ok/err %lu/%lu  re-inits %lu  %s\n",
                     motion.ax, motion.ay, motion.az,
                     sqrtf(motion.ax * motion.ax + motion.ay * motion.ay + motion.az * motion.az),
                     motion.gx, motion.gy, motion.gz, motion.energy, (unsigned long)flicks,

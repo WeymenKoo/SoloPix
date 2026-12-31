@@ -90,6 +90,8 @@ class BeatDetector {
   explicit BeatDetector(const Params &p = Params());
   // samples: kHop mono samples, 24-bit signed audio in int32.
   void process(const int32_t *samples, Frame &out);
+  // Move the beat grid by half a beat: for a listener to correct an off-beat lock by hand.
+  void nudgeHalfBeat();
 
  private:
   void spectrum(float *bandDb);

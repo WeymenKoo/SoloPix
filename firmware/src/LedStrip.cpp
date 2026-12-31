@@ -8,8 +8,10 @@
 
 namespace {
 
-// WS2812B timings (ns)
-const uint32_t T0H = 350, T0L = 900, T1H = 900, T1L = 350;
+// WS2812B-2020-V6 timings (ns), datasheet p.4: T0H 220-380, T1H / T0L / T1L 580-1000
+const uint32_t T0H = 300, T0L = 900, T1H = 800, T1L = 650;
+static_assert(T0H >= 220 && T0H <= 380 && T0L >= 580 && T0L <= 1000 && T1H >= 580 && T1H <= 1000 &&
+              T1L >= 580 && T1L <= 1000, "outside the WS2812B-2020-V6 datasheet limits");
 uint32_t t0h, t0l, t1h, t1l;
 
 // Converts bytes to RMT symbols on the fly (called from the RMT ISR).

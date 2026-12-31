@@ -95,6 +95,13 @@ PATTERNS = {
     "hiphop": dict(k=[0, 1.75, 2], s=[1, 3], h=[i / 2 for i in range(8)], o=[], b=[0, 1.75, 2, 3.5], clap=True),
     "pop": dict(k=[0, 2, 2.5], s=[1, 3], h=[i / 2 for i in range(8)], o=[], b=[0, 1, 2, 3], clap=False),
     "dubstep": dict(k=[0], s=[2], h=[i / 2 for i in range(8)], o=[], b=[0, 0.5, 1.5, 2, 3], clap=False),  # half-time
+    # Asian club styles (2026-12-29, from published descriptions, not transcribed from tracks): four-on-the-floor,
+    # clap on 2 and 4, open hat and bass on the off-beat.
+    "vinahouse": dict(k=[0, 1, 2, 3], s=[1, 3], h=[0.25, 0.75, 1.25, 1.75, 2.25, 2.75, 3.25, 3.75], o=[0.5, 1.5, 2.5, 3.5],
+                      b=[0.5, 0.75, 1.5, 1.75, 2.5, 2.75, 3.5, 3.75], clap=True),
+    "manyao": dict(k=[0, 1, 2, 3], s=[1, 3], h=[], o=[0.5, 1.5, 2.5, 3.5], b=[0.5, 1.5, 2.5, 3.5], clap=True),
+    "hardtechno": dict(k=[0, 1, 2, 3], s=[], h=[], o=[0.5, 1.5, 2.5, 3.5], b=[0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.25, 2.5, 2.75, 3.25, 3.5, 3.75],
+                       clap=False),
     "trap": dict(k=[0, 2.75], s=[2], h=[i / 4 for i in range(16)], o=[], b=[0, 2.75], clap=True),
 }
 
@@ -212,6 +219,14 @@ CASES = [
     _c("house 126 with breakdown", "house", 126, breakdown=(32, 16)),
     _c("fast hyperpop 180", "pop", 180),
     _c("slow 72", "hiphop", 72),
+]
+
+# Kept apart from CASES so the thresholds in gates.py still compare like with like.
+CLUB = [
+    _c("vinahouse 130", "vinahouse", 130, bass_db=12, rt60=1.0, wet=0.4, snr_db=10, level_dbfs=-10),
+    _c("vinahouse 140, break + drop", "vinahouse", 140, bass_db=12, rt60=1.0, wet=0.4, snr_db=10, level_dbfs=-10, breakdown=(32, 16)),
+    _c("manyao 150", "manyao", 150, bass_db=12, rt60=1.0, wet=0.4, snr_db=10, level_dbfs=-10),
+    _c("hard techno 155", "hardtechno", 155, bass_db=12, rt60=1.1, wet=0.45, snr_db=10, level_dbfs=-8),
 ]
 
 if __name__ == "__main__":

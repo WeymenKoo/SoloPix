@@ -71,7 +71,7 @@ float Show::rand01() {
 }
 
 const char *Show::modeName(int m) {
-  static const char *const names[kNumModes] = {"ripple", "orb", "penlight"};
+  static const char *const names[kNumModes] = {"ripple", "orb", "penlight", "club"};
   return m >= 0 && m < kNumModes ? names[m] : "?";
 }
 
@@ -144,6 +144,7 @@ void Show::begin(const PixelPos *layout, int n, int gridW, int gridH) {
     r_[i] /= rmax;
     x_[i] = (layout[i].x - cx) / half;
     y_[i] = (layout[i].y - cy) / half;
+    ang_[i] = atan2f(y_[i], x_[i]) * 0.1591549f + 0.5f;
     float xy = x_[i] * y_[i];
     quad_[i] = fabsf(xy) < 1e-4f ? 2 : (xy > 0 ? 0 : 1);
   }
@@ -271,7 +272,7 @@ void Show::update(const beat::Frame &f, float dt) {
     sinceBeat_ = 0;
     const bool locked = beatWeight_ > 0.5f;
     float amp = beatWeight_;
-    if (variety_ && locked) {
+    if (variety_ && locked && mode_ != kClub) {  // Club treats every beat the same: no director
       const bool wasBlack = blackBeat_;
       blackBeat_ = false;
       if (++phraseBeat_ >= phraseLen_) {
@@ -346,6 +347,30 @@ void Show::update(const beat::Frame &f, float dt) {
     }
   }
 
+  // Club look. Its swell follows the beat grid once locked, kicks before that, with a soft attack.
+  {
+    const float ph = sinceBeat_ / periodSec_;
+    if (highHit && !lowHit && (beatWeight_ < 0.5f || (ph > 0.25f && ph < 0.85f))) {
+      // A hat between beats: the two outer pixels nearest this direction and its opposite.
+      static const float kX[6] = {1, 0.866f, 0.5f, 0, -0.5f, -0.866f}, kY[6] = {0, 0.5f, 0.866f, 1, 0.866f, 0.5f};
+      hatStep_ = (hatStep_ + 1) % 6;
+      int a = 0, b = 0;
+      float hi = -10, lo = 10;
+      for (int i = 0; i < n_; i++) {
+        const float c = x_[i] * kX[hatStep_] + y_[i] * kY[hatStep_];
+        if (c > hi) { hi = c; a = i; }
+        if (c < lo) { lo = c; b = i; }
+      }
+      glint_[a] = glint_[b] = 0.5f;
+    }
+    for (int i = 0; i < n_; i++) glint_[i] = glint_[i] > 0.01f ? glint_[i] * 0.905f : 0;  // exp(-dt/0.08)
+    const float want = fmaxf(pulse_, (1.0f - beatWeight_) * 0.7f * bloom_);
+    swell_ += (want - swell_) * (want > swell_ ? 0.40f : 0.16f);
+    barPos_ += kDt / (4.0f * periodSec_);
+    if (barPos_ >= 1) barPos_ -= 1;
+    updatePalette(beat);
+  }
+
   // Decays. The beat flash scales with tempo so it always "breathes" with the track.
   pulse_ *= expNeg(kDt / (0.28f * periodSec_));
   hit_ *= 0.9231f;       // exp(-dt/0.10)
@@ -373,6 +398,7 @@ void Show::render(RGB16 *out, float maxBrightness) {
   switch (mode_) {
     case kOrb: renderOrb(out, scale); break;
     case kPenlight: renderPenlight(out, scale); break;
+    case kClub: renderClub(out, scale); break;
     default: renderRipple(out, scale); break;
   }
 }
@@ -398,16 +424,118 @@ void Show::renderOrb(RGB16 *out, float scale) {
   }
 }
 
-// Concert penlight: one steady colour that you choose, breathing gently with the beat.
-// Works with no music at all. Double-click the button (or 'c' on serial) for the next colour.
+// Three-colour palettes for the penlight and club looks: main, second, accent. Each is one of the
+// classic harmony schemes, saturated, shown roughly 60 / 30 / 10 around the ring. The colours sit in
+// separate zones because overlapping complementary light washes out to white. Green is held a little
+// lower than the rest: at equal drive it looks by far the brightest of the three LED colours.
+namespace {
+struct Palette3 { float c[3][3]; };
+const Palette3 kPalettes[] = {
+    {{{1.00f, 0.00f, 0.65f}, {0.00f, 0.75f, 1.00f}, {1.00f, 0.70f, 0.00f}}},  // triadic: magenta, cyan, yellow
+    {{{1.00f, 0.12f, 0.00f}, {1.00f, 0.00f, 0.45f}, {1.00f, 0.60f, 0.00f}}},  // analogous, warm: red-orange, rose, amber
+    {{{0.00f, 0.30f, 1.00f}, {0.00f, 0.80f, 0.75f}, {0.45f, 0.00f, 1.00f}}},  // analogous, cool: blue, teal, violet
+    {{{0.55f, 0.00f, 1.00f}, {1.00f, 0.60f, 0.00f}, {0.45f, 0.80f, 0.00f}}},  // split-complementary: violet, amber, lime
+    {{{0.00f, 0.15f, 1.00f}, {1.00f, 0.40f, 0.00f}, {0.00f, 0.75f, 1.00f}}},  // complementary: blue, orange, + cyan
+    {{{1.00f, 0.00f, 0.08f}, {1.00f, 0.55f, 0.00f}, {1.00f, 0.00f, 0.60f}}},  // analogous: red, gold, magenta
+    {{{0.00f, 0.80f, 0.40f}, {0.00f, 0.45f, 1.00f}, {0.75f, 0.00f, 1.00f}}},  // aurora: sea green, blue, purple
+    {{{0.60f, 0.00f, 1.00f}, {1.00f, 0.00f, 0.55f}, {0.00f, 0.75f, 1.00f}}},  // analogous + cool accent: violet, pink, cyan
+    {{{0.00f, 0.75f, 0.90f}, {1.00f, 0.00f, 0.30f}, {1.00f, 0.50f, 0.00f}}},  // split-complementary: cyan, crimson, orange
+};
+constexpr int kNumPalettes = sizeof(kPalettes) / sizeof(kPalettes[0]);
+static_assert(kNumPalettes <= 16, "paletteBag_ is 16 bits");
+}  // namespace
+
+// Shuffled like a deck: every palette comes up once before any repeats.
+void Show::nextPalette() {
+  const uint16_t all = (1u << kNumPalettes) - 1;
+  if ((paletteBag_ & all) == 0) paletteBag_ = all & ~(1u << paletteNow_);
+  // Its own random sequence, so palettes never change what the ripple look's director picks.
+  palRng_ = palRng_ * 1664525u + 1013904223u;
+  int k = (int)((palRng_ >> 16) % kNumPalettes);
+  while (!(paletteBag_ & (1u << k))) k = (k + 1) % kNumPalettes;
+  paletteBag_ &= ~(1u << k);
+  paletteNow_ = k;
+  paletteBeats_ = 0;
+  paletteSecs_ = 0;
+}
+
+// Once per frame: when to change, the fade, and the slow turn of the zones.
+void Show::updatePalette(bool beat) {
+  if (beat && beatWeight_ > 0.5f) paletteBeats_++;
+  paletteSecs_ += kDt;
+  // On a bar line with music (32 beats, 12-15 s at club tempo), every 15 s without.
+  if (paletteBeats_ >= 32 || (beatWeight_ <= 0.5f && paletteSecs_ > 15.0f)) nextPalette();
+  const Palette3 &p = kPalettes[paletteNow_];
+  for (int k = 0; k < 3; k++)
+    for (int j = 0; j < 3; j++) pal3_[k][j] += (p.c[k][j] - pal3_[k][j]) * 0.010f;  // ~0.8 s
+  palTurn_ += kDt * 0.05f;  // once round in 20 s
+  if (palTurn_ >= 1) palTurn_ -= 1;
+}
+
+void Show::paletteAt(int i, float &r, float &g, float &b) const {
+  float u = ang_[i] - palTurn_;
+  u -= floorf(u);
+  // Zones, in turns: main to 0.58, second to 0.88, accent to 1. Edges ~1 LED wide on the 12-ring.
+  const float a = clamp01((u - 0.54f) * 12.5f), c = clamp01((u - 0.84f) * 12.5f), d = clamp01((u - 0.96f) * 25.0f);
+  const float w0 = 1 - a + d, w1 = a - c, w2 = c - d;
+  r = w0 * pal3_[0][0] + w1 * pal3_[1][0] + w2 * pal3_[2][0];
+  g = w0 * pal3_[0][1] + w1 * pal3_[1][1] + w2 * pal3_[2][1];
+  b = w0 * pal3_[0][2] + w1 * pal3_[1][2] + w2 * pal3_[2][2];
+}
+
+// Concert penlight: steady colour, breathing gently with the beat. Works with no music at all.
+// Either a shuffling three-colour palette (the default) or one fixed colour: double-click the
+// button (or 'c' on serial) for the next.
 void Show::renderPenlight(RGB16 *out, float scale) {
-  static const float hues[kNumColours] = {0.00f, 0.07f, 0.15f, 0.33f, 0.50f, 0.62f, 0.76f, 0.90f, 0.0f};
-  float sat = colour_ == kNumColours - 1 ? 0.0f : 1.0f;  // last entry = white
-  float v = 0.70f + 0.30f * fmaxf(pulse_, hit_);
+  static const float hues[kShuffle] = {0.00f, 0.07f, 0.15f, 0.33f, 0.50f, 0.62f, 0.76f, 0.90f, 0.0f};
+  const float v = clamp01(0.70f + 0.30f * fmaxf(pulse_, hit_));
+  if (colour_ == kShuffle) {
+    for (int i = 0; i < n_; i++) {
+      float R, G, B;
+      paletteAt(i, R, G, B);
+      out[i] = {toPwm(R * v, scale), toPwm(G * v, scale), toPwm(B * v, scale)};
+    }
+    return;
+  }
+  float sat = colour_ == kShuffle - 1 ? 0.0f : 1.0f;  // last fixed colour = white
   float R, G, B;
-  hsv(hues[colour_], sat, clamp01(v), R, G, B);
+  hsv(hues[colour_], sat, v, R, G, B);
   RGB16 c = {toPwm(R, scale), toPwm(G, scale), toPwm(B, scale)};
   for (int i = 0; i < n_; i++) out[i] = c;
+}
+
+// Club: for four-on-the-floor club music (Vinahouse, manyao, hard techno: 125-160 BPM, open hat and
+// bass on the off-beat). One soft event per beat on top of a glow that never goes dark, because
+// answering every kick, bass note, clap and hat separately looks like flicker at these tempos.
+//   glow     a three-colour palette around the ring, fading to the next one every 32 beats
+//   orbit    a light with a tail circling the ring once per bar (4 beats)
+//   beat     a swell and a ripple from the centre outwards
+//   hats     white glints on two opposite outer LEDs, stepping round (see update())
+//   drop     one white bloom when the kick comes back after a break
+void Show::renderClub(RGB16 *out, float scale) {
+  const float idle = smoothstep(0.6f, 2.5f, sinceOnset_) * (1.0f - beatWeight_);
+  const float floorV = 0.32f - 0.16f * idle * (0.5f + 0.5f * sinTurn(time_ * 0.25f));
+  const float front = sinceBeat_ / (0.5f * periodSec_);
+  const float ripAmp = 0.26f * beatAmp_ * beatWeight_ * expNeg(sinceBeat_ / (0.5f * periodSec_));
+  for (int i = 0; i < n_; i++) {
+    float tail = barPos_ - ang_[i];  // turns behind the head of the orbit
+    tail -= floorf(tail);
+    const float orbit = (1.0f - tail) * (1.0f - tail) * (r_[i] > 0.6f ? 0.24f : 0.08f);
+    float v = floorV + 0.40f * swell_ + orbit;
+    if (ripAmp > 0.01f) {
+      const float d = (r_[i] - front) * 2.2f;
+      v += ripAmp * expNeg(d * d);
+    }
+    v += 0.8f * dropFlash_;
+    float R, G, B;
+    paletteAt(i, R, G, B);
+    v = clamp01(v);
+    const float w = 0.8f * clamp01(dropFlash_);  // the drop blooms towards white
+    R = v * (R + w * (1 - R)); G = v * (G + w * (1 - G)); B = v * (B + w * (1 - B));
+    const float g = glint_[i];
+    if (g > 0) { R += g * (1 - R); G += g * (1 - G); B += g * (1 - B); }
+    out[i] = {toPwm(R, scale), toPwm(G, scale), toPwm(B, scale)};
+  }
 }
 
 void Show::renderRipple(RGB16 *out, float scale) {

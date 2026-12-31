@@ -2,7 +2,7 @@
 """Hardware-safety checks on every frame the show draws (not on averages).
 
 Runs every look at every brightness step on music, silence, a clipping mic and hostile noise,
-on the 5x5 breadboard and the 8x8 V4 matrix, through the firmware's own limiter and dither, and checks:
+on the RevA board, the 5x5 breadboard and the 8x8 V4 matrix, through the firmware's own limiter and dither, and checks:
 
   current   the LED current estimated from the 8-bit frames actually sent never exceeds the
             board's budget (Board.h kLedBudgetMa) by more than the dither's rounding (1 %). Also run
@@ -10,7 +10,7 @@ on the 5x5 breadboard and the 8x8 V4 matrix, through the firmware's own limiter 
   pixel     no colour channel goes above its brightness step's ceiling (+1 for dither)
   flashes   the most whole-matrix flashes in any 1 s window, WCAG 2.3.1 style: a flash is a rise
             and a fall in average luminance of at least 10 % of that brightness step's full white.
-            Hard limit 3 per second, every look, every product brightness step, both layouts.
+            Hard limit 3 per second, every look, every product brightness step, every layout.
   strobe    a 10 Hz full-white square wave and 200 runs of random light pushed into the flash limiter
 
     python3 safety_report.py showlib.so
@@ -21,7 +21,8 @@ from synth import CASES, make_clip
 import show_report as sr
 
 FPS = 125
-BUDGET = {25: 300.0, 64: 350.0}   # Board.h kLedBudgetMa: breadboard 5x5, PCB V4 8x8
+BUDGET = {16: 100.0, 25: 300.0, 64: 350.0}   # Board.h kLedBudgetMa: RevA, breadboard 5x5, PCB V4 8x8
+REVA_HW = dict(ma_per_ch=12.0, idle_ma=0.6)  # Board.h, RevA block (WS2812B-2020-V6 datasheet)
 CLIPS = ["house 128 loud club", "house 126 mic clipping", "dnb 172", "techno 135", "trap 140 (half-time feel)", "fast hyperpop 180"]
 
 
@@ -101,8 +102,10 @@ def report(lib, quiet=False):
     lib.set_show_options(1, 7)
     audio = [(c["name"], make_clip(c)[0]) for c in CASES if c["name"] in CLIPS] + hostile()
     worst_i, worst_px, flashes, n = 0.0, -99, {}, 0
-    for (W, H) in ((5, 5), (8, 8)):
+    base_hw = dict(sr.HW)
+    for (W, H) in ((16, 1), (5, 5), (8, 8)):
         budget = BUDGET[W * H]
+        sr.HW.update(REVA_HW if W == 16 else base_hw)
         for mi, look in enumerate(sr.MODES):
             for b in sr.BRIGHT + [1.0]:  # 1.0 is not a product step: it forces the limiter to work
                 for name, x in audio:
@@ -116,10 +119,11 @@ def report(lib, quiet=False):
                         Y = (f * [0.2126, 0.7152, 0.0722]).sum(2).mean(1) / (b * 255)
                         flashes[look] = max(flashes.get(look, 0.0), max_flashes_per_s(Y))
                     n += 1
+    sr.HW.update(base_hw)
     strobe = max(strobe_flashes(lib), random_flashes(lib))
     out = dict(current_over=worst_i, pixel_over=worst_px, flashes=flashes, strobe=strobe, cases=n)
     if not quiet:
-        print(f"{n} runs (2 layouts x {len(sr.MODES)} looks x {len(sr.BRIGHT) + 1} brightness x {len(audio)} clips)")
+        print(f"{n} runs (3 layouts x {len(sr.MODES)} looks x {len(sr.BRIGHT) + 1} brightness x {len(audio)} clips)")
         print(f"LED current, worst frame: {100 * worst_i:.1f} % of budget (limit 101 %)")
         print(f"pixel ceiling, worst frame: {worst_px:+d} PWM over its brightness step (limit +0)")
         for look, v in flashes.items():

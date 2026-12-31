@@ -28,7 +28,7 @@ else
 endif
 
 DETECTOR := $(BEAT)/BeatDetector.cpp $(BEAT)/BeatDetector.h
-SHOW     := $(SRC)/Show.cpp $(SRC)/Show.h $(SRC)/Power.h $(SRC)/Imu.h
+SHOW     := $(SRC)/Show.cpp $(SRC)/Show.h $(SRC)/Power.h $(SRC)/Imu.h $(SRC)/LayoutRevA.h
 
 BEATLIB  := $(BUILD)/beatlib.$(LIBEXT)
 SHOWLIB  := $(BUILD)/showlib.$(LIBEXT)

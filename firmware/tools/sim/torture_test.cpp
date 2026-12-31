@@ -127,7 +127,7 @@ int main() {
       {"full-scale noise", gNoiseFull}, {"tiny noise", gNoiseTiny}, {"clicks", gClicks}, {"level jumps", gJumps}, {"32-bit garbage", gOutOfRange}};
   int layouts[][2] = {{5, 5}, {8, 8}, {12, 12}, {16, 1}, {1, 1}};
   for (auto &g : gens)
-    for (auto &l : layouts) runAudio(g.n, g.g, 20000, l[0], l[1], (int)(rnd() % 3));
+    for (auto &l : layouts) runAudio(g.n, g.g, 20000, l[0], l[1], (int)(rnd() % Show::kNumModes));
   printf("  hostile audio: %zu inputs x %zu layouts ok\n", sizeof gens / sizeof gens[0], sizeof layouts / sizeof layouts[0]);
   runAudio("3 hours of clicks", gClicks, 3L * 3600 * 125, 5, 5, 0);
   printf("  3-hour run ok\n");

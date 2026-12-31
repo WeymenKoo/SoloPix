@@ -73,6 +73,15 @@ def main():
     show = ctypes.CDLL(os.path.join(BUILD, f"showlib.{EXT}")); show.run_show.restype = ctypes.c_int
     show.set_show_options.argtypes = [ctypes.c_int, ctypes.c_uint32]
 
+    # ---- the RevA LED table in the firmware is the one the board was laid out with ----
+    import csv, re
+    root = os.path.join(HERE, "..", "..", "..")
+    with open(os.path.join(root, "hardware", "RevA", "Docs", "led_map_RevA.csv")) as fh:
+        want = [(float(r["x_mm_from_left"]), float(r["y_mm_from_top"])) for r in sorted(csv.DictReader(fh), key=lambda r: int(r["chain_index"]))]
+    txt = open(os.path.join(HERE, "..", "..", "src", "LayoutRevA.h")).read()
+    got = [(float(a), float(b)) for a, b in re.findall(r"\{([\d.]+)f, ([\d.]+)f\}", txt)]
+    check("layout", "RevA LED positions differing from led_map_RevA.csv", sum(a != b for a, b in zip(want, got)) + abs(len(want) - len(got)), "==", 0, fmt="{:.0f}")
+
     # ---- safety: every frame, every look, every brightness ----
     import safety_report
     s = safety_report.report(show, quiet=True)

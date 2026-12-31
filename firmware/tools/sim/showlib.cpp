@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstring>
 #include "BeatDetector.h"
+#include "LayoutRevA.h"
 #include "Power.h"
 #include "Show.h"
 
@@ -33,6 +34,8 @@ int run_show(const int32_t *x, int n, int W, int H, int mode, float bright, floa
   const int N = W * H;
   static PixelPos layout[144];
   for (int i = 0; i < N; i++) layout[i] = {(float)(i % W), (float)(i / W)};
+  if (W == kRevALeds && H == 1)  // 16x1 means the RevA board: its real LED positions
+    for (int i = 0; i < N; i++) layout[i] = {kRevAXY[i][0], kRevAXY[i][1]};
   show.begin(layout, N, W, H);
   show.setMode(mode);
   show.setVariety(gVariety != 0);

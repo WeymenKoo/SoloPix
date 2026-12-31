@@ -25,14 +25,16 @@ class Show {
   void begin(const PixelPos *layout, int n, int gridW = 0, int gridH = 0);
 
   // Looks. The button cycles through these; the choice is saved by main.cpp.
-  enum Mode { kRipple = 0, kOrb, kPenlight, kNumModes };
+  enum Mode { kRipple = 0, kOrb, kPenlight, kClub, kNumModes };  // append only: the index is saved in flash
   void setMode(int m);
   int mode() const { return mode_; }
   static const char *modeName(int m);
   // Penlight colour (double-click the button, or 'c' on serial).
-  static const int kNumColours = 9;
+  // 0-8 fixed colours, 9 = shuffling three-colour palettes. Append only: the index is saved in flash.
+  static const int kShuffle = 9, kNumColours = 10;
   void setColour(int c) { colour_ = ((c % kNumColours) + kNumColours) % kNumColours; }
   int colour() const { return colour_; }
+  void nextPalette();  // fade to another three-colour palette now
   // False while there is nothing but steady background noise to react to (see update()).
   bool listening() const { return listening_; }
   // The gate's two inputs, for the stats line: onset spikiness (peak / average) and recent peak level, dBFS.
@@ -46,7 +48,7 @@ class Show {
   void setVariety(bool on) { variety_ = on; }
   bool variety() const { return variety_; }
   // Different on every band unless you give them the same seed (future group sync does that).
-  void seed(uint32_t s) { rng_ = s ? s : 0x12345678; }
+  void seed(uint32_t s) { rng_ = s ? s : 0x12345678; palRng_ = s ^ 0x9E3779B9u; }
   enum Pattern { kRing = 0, kInRing, kSweep, kQuad, kSpin, kFlash, kWash, kNumPatterns };
   int pattern() const { return pattern_; }
   static const char *patternName(int p);
@@ -64,13 +66,14 @@ class Show {
   void renderRipple(RGB16 *out, float scale);
   void renderOrb(RGB16 *out, float scale);
   void renderPenlight(RGB16 *out, float scale);
+  void renderClub(RGB16 *out, float scale);
 
   static const int kMax = 144;
   int n_ = 0, gridW_ = 0, gridH_ = 0;
   float r_[kMax];          // normalised distance from centre, 0..1
   float x_[kMax], y_[kMax];  // position, -1..1 on the longer axis
   int mode_ = kRipple;
-  int colour_ = 0;
+  int colour_ = kShuffle;
   float orbX_ = 0, orbY_ = 0;
   // "is there anything to react to?" gate
   float onsetMean_ = 0.4f, onsetPeak_ = 0, levelPeak_ = -120;
@@ -120,6 +123,19 @@ class Show {
   uint32_t drops_ = 0, returns_ = 0;
   uint32_t frame_ = 0;
   uint8_t quad_[kMax];      // 0 / 1 = which diagonal pair of quadrants, 2 = on an axis
+  // the club look
+  float ang_[kMax];         // position around the centre, turns 0..1
+  float glint_[kMax] = {};  // white hi-hat glints
+  float swell_ = 0, barPos_ = 0;
+  int hatStep_ = 0;
+  // three-colour palettes (penlight and club looks)
+  void updatePalette(bool beat);
+  void paletteAt(int i, float &r, float &g, float &b) const;
+  float pal3_[3][3] = {};   // the colours being shown, fading towards palette paletteNow_
+  float palTurn_ = 0, paletteSecs_ = 0;
+  int paletteNow_ = 0, paletteBeats_ = 0;
+  uint32_t palRng_ = 0x9E3779B9u;
+  uint16_t paletteBag_ = 0;  // palettes not used yet in this shuffle
   uint32_t rng_ = 0x12345678;
   float rand01();
 };

@@ -19,7 +19,7 @@ HW = dict(ma_per_ch=5.0, idle_ma=0.35,       # SK6805-EC15 / WS2812B-2020 class
           cell_mah=400, cell_v=3.7, usable=0.85)
 BRIGHT = [0.03, 0.08, 0.20]   # Board.h kBrightness
 DITHER_BITS = 2                # Board.h kDitherBits
-MODES = ["ripple", "orb", "penlight"]
+MODES = ["ripple", "orb", "penlight", "club"]
 CLIPS = ["house 128 loud club", "dnb 172", "pop 100", "techno 135"]
 
 

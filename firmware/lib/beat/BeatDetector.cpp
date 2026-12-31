@@ -458,6 +458,17 @@ void BeatDetector::process(const int32_t *samples, Frame &out) {
   t_++;
 }
 
+void BeatDetector::nudgeHalfBeat() {
+  if (lastBeat_ < 0) return;
+  // The score's memory of where beats fall is what holds the phase, so move that memory too.
+  const int half = (int)(period_ * 0.5f + 0.5f);
+  for (int64_t v = t_ - 1; v > t_ - (kHist - half) && v - half >= 0; v--) cs_[v & (kHist - 1)] = csAt(v - half);
+  lastBeat_ += lastBeat_ + half < t_ ? half : half - (int64_t)(period_ + 0.5f);
+  havePrediction_ = false;
+  emitAt_ = -1;
+  confCheckAt_ = -1;
+}
+
 void BeatDetector::predictNextBeat() {
   // Simulate the cumulative score forward with no new onsets; the next beat is where
   // that projected score, weighted by a window around "last beat + one period", peaks.
