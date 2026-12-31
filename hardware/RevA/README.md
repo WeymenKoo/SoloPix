@@ -10,9 +10,13 @@ The same two sides as KiCad renders:
 
 ![Top](Images/render_RevA_top.png) ![Bottom](Images/render_RevA_bottom.png)
 
-> **Status: assembled, bring-up next.** Ordered 12 December 2026, arrived the same month; no RevA test results are published yet. Placed and routed by hand in KiCad 10. ERC and DRC (with schematic parity) pass with
+> **Status: assembled, bring-up next.** Ordered 12 December 2026, arrived the same month; no RevA test results are published yet. ERC and DRC (with schematic parity) pass with
 > 0 violations (kicad-cli 10, 2026-12-11).
-> Designed by Weymen Koo: schematic, placement and routing.
+>
+> **Who did what.** Designed by Weymen Koo: requirements, parts, topology, limits, placement of the power section, most of the
+> routing and every sign-off. Claude (AI) drafted the schematic from those decisions, and by script placed the LEDs and the first
+> passives and routed the LED data chain, the ground vias and the USB pair. Stage by stage:
+> [`docs/ai-workflow`](../../docs/ai-workflow/README.md#4-reva-placement-and-routing).
 
 ## Schematic
 
